@@ -2,7 +2,8 @@
 set -euo pipefail
 
 # PM 原型工作台 · Mac 全自动安装与启动器
-# 既支持同事双击运行，也支持交给任意 AI Agent 执行（支持参数：--restart / --no-open）
+# 安装完成后会生成 ~/Applications/PM原型工作台.app（无黑框独立窗口）+ 开机后台常驻服务
+# 以后再也不用敲终端或记网址，直接在 启动台 / 聚焦搜索 / Dock 点图标即可打开。
 
 APP_DIR="$(cd "$(dirname "$0")" && pwd)"
 WORKBENCH_HOME="${HOME}/.pm-proto-workbench"
@@ -10,20 +11,26 @@ RUNTIME_DIR="${WORKBENCH_HOME}/runtime/node"
 BIN_DIR="${WORKBENCH_HOME}/bin"
 PID_FILE="${WORKBENCH_HOME}/server.pid"
 LOG_FILE="${WORKBENCH_HOME}/server.log"
+LAUNCH_AGENTS_DIR="${HOME}/Library/LaunchAgents"
+PLIST_LABEL="com.pm-proto.workbench"
+PLIST_PATH="${LAUNCH_AGENTS_DIR}/${PLIST_LABEL}.plist"
+MAC_APP_DIR="${HOME}/Applications/PM原型工作台.app"
 PORT="${PROTO_PORT:-4317}"
 URL="http://127.0.0.1:${PORT}/"
 NODE_VERSION="v22.14.0"
 
 RESTART=0
 NO_OPEN=0
+NO_AUTOSTART=0
 for arg in "$@"; do
   case "$arg" in
     --restart) RESTART=1 ;;
     --no-open) NO_OPEN=1 ;;
+    --no-autostart) NO_AUTOSTART=1 ;;
   esac
 done
 
-mkdir -p "${WORKBENCH_HOME}" "${BIN_DIR}"
+mkdir -p "${WORKBENCH_HOME}" "${BIN_DIR}" "${HOME}/Applications"
 
 check_node_22() {
   local candidate="$1"
@@ -40,7 +47,6 @@ find_node() {
     "/opt/homebrew/bin/node"
     "/usr/local/bin/node"
   )
-  # 检查 nvm / fnm 下已安装的 v22+
   if [ -d "${HOME}/.nvm/versions/node" ]; then
     while IFS= read -r p; do candidates+=("$p"); done < <(ls -1d "${HOME}/.nvm/versions/node"/v2[2-9]*/bin/node 2>/dev/null | sort -r || true)
   fi
@@ -88,7 +94,7 @@ fi
 NODE_VER="$("$NODE_BIN" -v)"
 echo "✅ 运行环境就绪：${NODE_BIN} (${NODE_VER})"
 
-# 1. 生成统一 CLI 包装入口（任何 AI Agent 都能直接调用，不依赖项目解压位置）
+# 1. 生成统一 CLI 包装入口
 CLI_WRAPPER="${BIN_DIR}/pm-proto"
 cat > "${CLI_WRAPPER}" <<EOF
 #!/usr/bin/env bash
@@ -96,7 +102,7 @@ exec "${NODE_BIN}" "${APP_DIR}/server/cli.js" "\$@"
 EOF
 chmod +x "${CLI_WRAPPER}"
 
-# 2. 自动把 pm-proto 技能链接到常见 Mac AI 客户端的全局技能目录（不覆盖其他技能）
+# 2. 自动把 pm-proto 技能注册到常见 Mac AI 客户端的全局技能目录
 link_skill() {
   local target_root="$1"
   local target="${target_root}/pm-proto"
@@ -105,69 +111,204 @@ link_skill() {
     ln -sfn "${APP_DIR}/skill" "${target}"
     return 0
   fi
-  # 若原本是普通目录且含 SKILL.md，同步更新为最新内容
   if [ -d "${target}" ]; then
     cp -f "${APP_DIR}/skill/SKILL.md" "${target}/SKILL.md"
   fi
 }
-
 link_skill "${HOME}/.agents/skills"
 link_skill "${HOME}/.codex/skills"
 link_skill "${HOME}/.claude/skills"
 echo "✅ 已自动配置 pm-proto 技能（~/.agents / ~/.codex / ~/.claude）"
 
-# 3. 幂等初始化本地数据目录（已有项目绝不覆盖）
+# 3. 幂等初始化本地数据目录（绝不覆盖已有项目）
 "$NODE_BIN" "${APP_DIR}/server/cli.js" init >/dev/null
 
-# 4. 启动或复用本地 4317 服务
-stop_existing() {
+# 4. 配置 Mac 开机后台自启 LaunchAgent（以后开机自动常驻，彻底告别终端）
+stop_port_owner() {
+  launchctl bootout "gui/$(id -u)/${PLIST_LABEL}" >/dev/null 2>&1 || true
   if [ -f "${PID_FILE}" ]; then
     local old_pid
     old_pid="$(cat "${PID_FILE}" 2>/dev/null || true)"
     if [ -n "$old_pid" ] && kill -0 "$old_pid" 2>/dev/null; then
       kill "$old_pid" 2>/dev/null || true
-      sleep 0.6
     fi
     rm -f "${PID_FILE}"
   fi
+  if command -v lsof >/dev/null 2>&1; then
+    local port_pids
+    port_pids="$(lsof -ti "tcp:${PORT}" 2>/dev/null || true)"
+    if [ -n "$port_pids" ]; then
+      kill $port_pids 2>/dev/null || true
+    fi
+  fi
+  sleep 0.5
 }
 
-if [ "$RESTART" -eq 1 ]; then
-  stop_existing
+if [ "$NO_AUTOSTART" -eq 0 ] && command -v launchctl >/dev/null 2>&1; then
+  mkdir -p "${LAUNCH_AGENTS_DIR}"
+  cat > "${PLIST_PATH}" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>${PLIST_LABEL}</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>${NODE_BIN}</string>
+    <string>${APP_DIR}/server/index.js</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PROTO_PORT</key>
+    <string>${PORT}</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>${LOG_FILE}</string>
+  <key>StandardErrorPath</key>
+  <string>${LOG_FILE}</string>
+</dict>
+</plist>
+EOF
+
+  if [ "$RESTART" -eq 1 ] || ! curl -sf "${URL}api/config" >/dev/null 2>&1; then
+    stop_port_owner
+    launchctl bootstrap "gui/$(id -u)" "${PLIST_PATH}" >/dev/null 2>&1 || launchctl load -w "${PLIST_PATH}" >/dev/null 2>&1 || true
+  fi
+else
+  if [ "$RESTART" -eq 1 ]; then
+    stop_port_owner
+  fi
+  if ! curl -sf "${URL}api/config" >/dev/null 2>&1; then
+    nohup env PROTO_PORT="${PORT}" "$NODE_BIN" "${APP_DIR}/server/index.js" > "${LOG_FILE}" 2>&1 &
+    echo "$!" > "${PID_FILE}"
+  fi
 fi
 
-if curl -sf "${URL}api/config" >/dev/null 2>&1; then
-  echo "✅ PM 原型工作台已在运行：${URL}"
-else
-  nohup env PROTO_PORT="${PORT}" "$NODE_BIN" "${APP_DIR}/server/index.js" > "${LOG_FILE}" 2>&1 &
-  NEW_PID=$!
-  echo "${NEW_PID}" > "${PID_FILE}"
+# 等待服务就绪
+READY=0
+for _ in $(seq 1 30); do
+  if curl -sf "${URL}api/config" >/dev/null 2>&1; then
+    READY=1
+    break
+  fi
+  sleep 0.2
+done
 
-  READY=0
-  for _ in $(seq 1 30); do
+if [ "$READY" -ne 1 ]; then
+  # 兜底直接后台拉起
+  nohup env PROTO_PORT="${PORT}" "$NODE_BIN" "${APP_DIR}/server/index.js" > "${LOG_FILE}" 2>&1 &
+  echo "$!" > "${PID_FILE}"
+  for _ in $(seq 1 25); do
     if curl -sf "${URL}api/config" >/dev/null 2>&1; then
       READY=1
       break
     fi
     sleep 0.2
   done
-
-  if [ "$READY" -ne 1 ]; then
-    echo "❌ 启动超时，请查看日志：${LOG_FILE}"
-    tail -n 20 "${LOG_FILE}" 2>/dev/null || true
-    exit 1
-  fi
-  echo "✅ PM 原型工作台已后台启动（PID ${NEW_PID}）：${URL}"
 fi
 
-if [ "$NO_OPEN" -eq 0 ] && command -v open >/dev/null 2>&1; then
-  open "${URL}" >/dev/null 2>&1 || true
+if [ "$READY" -ne 1 ]; then
+  echo "❌ 启动超时，请查看日志：${LOG_FILE}"
+  tail -n 20 "${LOG_FILE}" 2>/dev/null || true
+  exit 1
+fi
+echo "✅ 后台服务已常驻运行（开机自动启动）：${URL}"
+
+# 5. 生成极轻 Mac 桌面应用 ~/Applications/PM原型工作台.app（无黑框、独立无地址栏窗口）
+build_mac_app() {
+  mkdir -p "${MAC_APP_DIR}/Contents/MacOS" "${MAC_APP_DIR}/Contents/Resources"
+  cat > "${MAC_APP_DIR}/Contents/Info.plist" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key>
+  <string>PM原型工作台</string>
+  <key>CFBundleDisplayName</key>
+  <string>PM原型工作台</string>
+  <key>CFBundleIdentifier</key>
+  <string>com.pm-proto.workbench.app</string>
+  <key>CFBundleVersion</key>
+  <string>0.2</string>
+  <key>CFBundleShortVersionString</key>
+  <string>0.2</string>
+  <key>CFBundleExecutable</key>
+  <string>launcher</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleIconFile</key>
+  <string>AppIcon</string>
+  <key>LSUIElement</key>
+  <true/>
+</dict>
+</plist>
+EOF
+
+  # 生成高清蓝色圆角 App 图标
+  if command -v sips >/dev/null 2>&1 && command -v iconutil >/dev/null 2>&1 && [ -f "${APP_DIR}/server/make-icon.js" ]; then
+    local icon_tmp
+    icon_tmp="$(mktemp -d)"
+    local base_png="${icon_tmp}/icon.png"
+    local iconset="${icon_tmp}/AppIcon.iconset"
+    mkdir -p "${iconset}"
+    if "$NODE_BIN" "${APP_DIR}/server/make-icon.js" "${base_png}" 2>/dev/null; then
+      for sz in 16 32 128 256 512; do
+        sips -z "$sz" "$sz" "${base_png}" --out "${iconset}/icon_${sz}x${sz}.png" >/dev/null 2>&1 || true
+        local sz2=$((sz * 2))
+        if [ "$sz2" -le 512 ]; then
+          sips -z "$sz2" "$sz2" "${base_png}" --out "${iconset}/icon_${sz}x${sz}@2x.png" >/dev/null 2>&1 || true
+        fi
+      done
+      iconutil -c icns "${iconset}" -o "${MAC_APP_DIR}/Contents/Resources/AppIcon.icns" >/dev/null 2>&1 || true
+    fi
+    rm -rf "${icon_tmp}"
+  fi
+
+  # 写入无黑框启动脚本：自动唤起服务 + 以独立 App 窗口打开（无地址栏、无标签栏）
+  cat > "${MAC_APP_DIR}/Contents/MacOS/launcher" <<EOF
+#!/usr/bin/env bash
+URL="${URL}"
+PLIST="${PLIST_PATH}"
+if ! curl -sf "\${URL}api/config" >/dev/null 2>&1; then
+  if [ -f "\${PLIST}" ]; then
+    launchctl bootstrap "gui/\$(id -u)" "\${PLIST}" >/dev/null 2>&1 || launchctl kickstart -k "gui/\$(id -u)/${PLIST_LABEL}" >/dev/null 2>&1 || true
+  fi
+  if ! curl -sf "\${URL}api/config" >/dev/null 2>&1; then
+    nohup env PROTO_PORT="${PORT}" "${NODE_BIN}" "${APP_DIR}/server/index.js" > "${LOG_FILE}" 2>&1 &
+  fi
+  for _ in \$(seq 1 25); do
+    curl -sf "\${URL}api/config" >/dev/null 2>&1 && break
+    sleep 0.2
+  done
+fi
+if [ -x "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" ]; then
+  nohup "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --app="\${URL}" >/dev/null 2>&1 &
+elif [ -x "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" ]; then
+  nohup "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" --app="\${URL}" >/dev/null 2>&1 &
+else
+  open "\${URL}"
+fi
+EOF
+  chmod +x "${MAC_APP_DIR}/Contents/MacOS/launcher"
+  touch "${MAC_APP_DIR}"
+}
+
+build_mac_app
+echo "✅ 已创建桌面应用：${MAC_APP_DIR}（可直接拖进 Mac 底部程序坞 Dock）"
+
+if [ "$NO_OPEN" -eq 0 ]; then
+  "${MAC_APP_DIR}/Contents/MacOS/launcher" >/dev/null 2>&1 || open "${URL}" >/dev/null 2>&1 || true
 fi
 
 echo ""
-echo "--------------------------------------------------"
-echo "  访问地址：${URL}"
-echo "  CLI 入口：${CLI_WRAPPER}"
-echo "  数据目录：${WORKBENCH_HOME}/store"
-echo "  提示：服务已在后台运行，可以直接关闭本终端窗口。"
-echo "--------------------------------------------------"
+echo "------------------------------------------------------------"
+echo "  以后打开方式：⌘+空格 搜「PM原型工作台」，或把图标拖到 Dock 栏"
+echo "  （开机自动常驻后台，无需再开终端、无需记网址）"
+echo "  应用位置：${MAC_APP_DIR}"
+echo "  网页备选：${URL}"
+echo "------------------------------------------------------------"
