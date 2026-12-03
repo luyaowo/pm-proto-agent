@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-@@NONCE@@'; style-src 'nonce-@@NONCE@@'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<title>@@TITLE@@ · 前端交付画板与原型</title>
+<style nonce="@@NONCE@@">
+@@TOKENS@@
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --v-chrome: oklch(0.978 0.004 252);
+  --v-elevated: #ffffff;
+  --v-stage: oklch(0.935 0.007 252);
+  --v-subtle: oklch(0.952 0.006 252);
+  --v-ink: oklch(0.22 0.015 255);
+  --v-soft: oklch(0.45 0.015 255);
+  --v-muted: oklch(0.58 0.012 255);
+  --v-line: oklch(0.895 0.008 252);
+  --v-line-strong: oklch(0.835 0.012 252);
+  --v-accent-soft: oklch(0.945 0.032 258);
+  --v-accent-ink: #1e4fc0;
+  --v-shadow: 0 18px 44px rgba(15, 23, 42, 0.11), 0 2px 6px rgba(15, 23, 42, 0.05), 0 0 0 1px rgba(15, 23, 42, 0.06);
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --v-chrome: #111318;
+  --v-elevated: #191d26;
+  --v-stage: #090b0f;
+  --v-subtle: rgba(255, 255, 255, 0.06);
+  --v-ink: rgba(244, 246, 250, 0.92);
+  --v-soft: rgba(212, 218, 230, 0.72);
+  --v-muted: rgba(164, 174, 192, 0.56);
+  --v-line: rgba(255, 255, 255, 0.09);
+  --v-line-strong: rgba(255, 255, 255, 0.16);
+  --v-accent-soft: rgba(77, 136, 255, 0.16);
+  --v-accent-ink: #8fb4ff;
+  --v-shadow: 0 28px 72px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.09);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  color: var(--v-ink);
+  background: var(--v-stage);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+.viewer { min-height: 100dvh; display: flex; flex-direction: column; }
+.viewer-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  min-height: 52px;
+  padding: 8px 20px;
+  background: var(--v-chrome);
+  border-bottom: 1px solid var(--v-line);
+}
+.viewer-identity { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.viewer-mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--brand-6);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.viewer-identity h1 { margin: 0; font-size: 14.5px; font-weight: 650; overflow-wrap: anywhere; }
+.viewer-version {
+  color: var(--v-muted);
+  background: var(--v-subtle);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.viewer-modes {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--v-subtle);
+  border: 1px solid var(--v-line);
+}
+.viewer-modes button {
+  height: 26px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--v-soft);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.viewer-modes button[aria-pressed="true"] {
+  background: var(--v-elevated);
+  border-color: var(--v-line-strong);
+  color: var(--v-ink);
+  font-weight: 600;
+}
+.viewer-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.viewer-controls label { display: inline-flex; align-items: center; gap: 6px; color: var(--v-muted); font-size: 12px; }
+.viewer-controls select {
+  border: 1px solid var(--v-line);
+  border-radius: 6px;
+  color: var(--v-ink);
+  background: var(--v-elevated);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: normal;
+  height: 30px;
+  padding: 0 9px;
+  min-width: 84px;
+  cursor: pointer;
+}
+.viewer-controls select:focus-visible, .theme-btn:focus-visible, .viewer-modes button:focus-visible { outline: 2px solid var(--brand-6); outline-offset: 2px; }
+.viewer-right { display: flex; align-items: center; gap: 10px; }
+.theme-btn {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--v-line);
+  border-radius: 6px;
+  background: var(--v-elevated);
+  color: var(--v-soft);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+[data-theme="light"] .v-sun { display: none; }
+[data-theme="dark"] .v-moon { display: none; }
+
+.viewer-stage {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding: 20px 18px 36px;
+  gap: 12px;
+  min-width: 0;
+}
+.preview-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(100%, 1440px);
+  color: var(--v-muted);
+  font-size: 11.5px;
+}
+.preview-meta[data-viewport="mobile"] { width: min(100%, 375px); }
+.viewer-notice { overflow-wrap: anywhere; color: var(--v-muted); }
+.viewer-notice[data-kind="warning"] { color: var(--orange); font-weight: 550; }
+.viewer-notice[data-kind="success"] { color: var(--green); font-weight: 550; }
+.meta-right { display: flex; align-items: center; gap: 10px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#overflow-indicator[data-overflow="true"] { color: var(--red); font-weight: 600; }
+
+.preview-frame {
+  min-width: 0;
+  background: var(--bg-canvas);
+  border-radius: 10px;
+  box-shadow: var(--v-shadow);
+  overflow: hidden;
+}
+.preview-frame[data-viewport="mobile"] { width: 375px; height: 812px; max-width: 100%; overflow: auto; }
+.preview-frame[data-viewport="desktop"] { width: min(100%, 1440px); min-height: 420px; }
+
+/* Multi-Page Frontend Artboard View */
+.v-board {
+  width: 100%;
+  overflow-x: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+  padding: 6px 12px 20px;
+}
+.v-board.is-single { justify-content: center; }
+.v-artboard {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v-artboard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.v-artboard-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--v-ink);
+}
+.v-artboard-idx {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 11px;
+  color: var(--v-accent-ink);
+  background: var(--v-accent-soft);
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+.v-artboard-size {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 11px;
+  color: var(--v-muted);
+}
+.v-artboard-flows { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.v-flow-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--v-line);
+  background: var(--v-elevated);
+  color: var(--v-soft);
+  font-size: 11px;
+}
+.v-open-btn {
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--v-line);
+  background: var(--v-elevated);
+  color: var(--v-ink);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.v-open-btn:hover { border-color: var(--brand-6); color: var(--brand-6); }
+.v-artboard-box {
+  position: relative;
+  border-radius: 10px;
+  background: var(--bg-canvas);
+  box-shadow: var(--v-shadow);
+  overflow: hidden;
+  cursor: pointer;
+}
+.v-artboard-box:hover { box-shadow: 0 0 0 2px var(--brand-6), var(--v-shadow); }
+.v-artboard-inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  pointer-events: none;
+}
+
+/* Offline Synced PRD Sheet */
+.v-prd {
+  width: min(100%, 960px);
+  background: var(--v-elevated);
+  border: 1px solid var(--v-line);
+  border-radius: 10px;
+  box-shadow: var(--v-shadow);
+  padding: 24px 28px 32px;
+  color: var(--v-ink);
+  line-height: 1.65;
+}
+.v-prd h2 { margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--v-line); font-size: 14.5px; font-weight: 650; }
+.v-prd h2:first-child { margin-top: 0; }
+.v-prd h3 { margin: 16px 0 8px; font-size: 13.5px; font-weight: 650; color: var(--v-ink); }
+.v-prd p { margin: 0 0 10px; color: var(--v-soft); white-space: pre-wrap; }
+.v-prd ul, .v-prd ol { margin: 0 0 12px; padding-left: 20px; color: var(--v-soft); }
+.v-prd li { margin: 4px 0; }
+.v-prd-table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--v-line); border-radius: 6px; margin-bottom: 12px; }
+.v-prd table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.v-prd th { text-align: left; padding: 8px 10px; background: var(--v-chrome); color: var(--v-soft); border-bottom: 1px solid var(--v-line); white-space: nowrap; }
+.v-prd td { padding: 8px 10px; border-bottom: 1px solid var(--v-line); vertical-align: middle; white-space: nowrap; }
+.v-prd tr:last-child td { border-bottom: 0; }
+.v-prd td.wrap { white-space: normal; min-width: 150px; max-width: 240px; }
+.v-prd td:first-child { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: var(--v-soft); }
+.v-pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--v-subtle); color: var(--v-soft); }
+.v-pill.blue { background: var(--v-accent-soft); color: var(--v-accent-ink); }
+.v-pill.green { background: rgba(21, 154, 87, 0.14); color: var(--green); }
+.v-pill.red { background: rgba(229, 57, 53, 0.14); color: var(--red); }
+
+@media (max-width: 520px) {
+  .viewer-bar { padding: 10px 14px; }
+  .viewer-controls label { flex: 1 1 auto; }
+  .viewer-controls select { flex: 1; font-size: 16px; min-height: 44px; height: auto; }
+  .viewer-stage { padding: 8px 0 16px; }
+  .preview-frame { border-radius: 0; box-shadow: none; }
+  .preview-frame[data-viewport="mobile"] { width: 100%; min-height: 100dvh; height: auto; }
+  .preview-meta { padding: 0 14px; }
+}
+</style>
+</head>
+<body>
+<main class="viewer">
+  <header class="viewer-bar">
+    <div class="viewer-identity">
+      <span class="viewer-mark" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="4.5" rx="1.2" fill="currentColor"/><rect x="2" y="8.5" width="5.2" height="5.5" rx="1.2" fill="currentColor" opacity=".88"/><rect x="8.8" y="8.5" width="5.2" height="5.5" rx="1.2" fill="currentColor" opacity=".52"/></svg>
+      </span>
+      <h1>@@TITLE@@</h1>
+      <span class="viewer-version" id="viewer-version"></span>
+    </div>
+    <div class="viewer-modes" role="tablist" aria-label="交付视图切换">
+      <button type="button" id="v-mode-board" aria-pressed="false">画板总览</button>
+      <button type="button" id="v-mode-play" aria-pressed="true">交互试跑</button>
+      <button type="button" id="v-mode-prd" aria-pressed="false">同源 PRD</button>
+    </div>
+    <nav class="viewer-controls" aria-label="原型评审控制">
+      <label for="page-select" id="page-control">页面 <select id="page-select"></select></label>
+      <label for="role-select">角色 <select id="role-select"></select></label>
+      <label for="state-select" id="state-control">状态 <select id="state-select"></select></label>
+    </nav>
+    <div class="viewer-right">
+      <button type="button" class="theme-btn" id="viewer-theme-toggle" aria-label="切换浅色或深色背景" title="切换深浅背景">
+        <svg class="v-sun" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <svg class="v-moon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.2 9.9A5.5 5.5 0 0 1 6.1 2.8a5.6 5.6 0 1 0 7.1 7.1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+  <section class="viewer-stage" aria-label="原型画布">
+    <div class="preview-meta" id="preview-meta">
+      <span class="viewer-notice" id="viewer-notice" role="status" aria-live="polite">离线原型 · 试填仅保留在当前内存，刷新后清空</span>
+      <span class="meta-right"><span id="viewport-label"></span><span id="overflow-indicator" aria-live="polite"></span></span>
+    </div>
+    <div class="v-board" id="v-board" hidden></div>
+    <div class="preview-frame" id="preview-frame">
+      <div class="proto-surface" id="proto-root"></div>
+    </div>
+    <article class="v-prd" id="v-prd" hidden></article>
+  </section>
+</main>
+@@PAGE_TEMPLATES@@
+<script nonce="@@NONCE@@" type="application/json" id="project-data">@@PROJECT_DATA@@</script>
+<script nonce="@@NONCE@@">
+@@RUNTIME@@
+</script>
+<script nonce="@@NONCE@@">
+(function () {
+  'use strict';
+  const project = JSON.parse(document.getElementById('project-data').textContent);
+  const templates = Object.create(null);
+  document.querySelectorAll('template[data-page-tpl]').forEach(template => {
+    templates[template.dataset.pageTpl] = template;
+  });
+  const el = (tag, cls, ...kids) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    kids.flat().forEach(k => { if (k !== null && k !== undefined && k !== false) n.append(k instanceof Node ? k : document.createTextNode(String(k))); });
+    return n;
+  };
+  const pageSelect = document.getElementById('page-select');
+  const roleSelect = document.getElementById('role-select');
+  const stateSelect = document.getElementById('state-select');
+  const pageControl = document.getElementById('page-control');
+  const stateControl = document.getElementById('state-control');
+  const frame = document.getElementById('preview-frame');
+  const boardEl = document.getElementById('v-board');
+  const prdEl = document.getElementById('v-prd');
+  const meta = document.getElementById('preview-meta');
+  const notice = document.getElementById('viewer-notice');
+  const viewportLabel = document.getElementById('viewport-label');
+  const overflow = document.getElementById('overflow-indicator');
+  const themeBtn = document.getElementById('viewer-theme-toggle');
+  const modeBtns = {
+    board: document.getElementById('v-mode-board'),
+    play: document.getElementById('v-mode-play'),
+    prd: document.getElementById('v-mode-prd')
+  };
+  const defaultNotice = '离线原型 · 试填仅保留在当前内存，刷新后清空';
+  const generatedPages = project.pages.filter(p => Object.hasOwn(templates, p.id));
+  document.getElementById('viewer-version').textContent = 'v' + project.specRevision;
+  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    document.documentElement.dataset.theme = 'dark';
+  }
+  themeBtn.addEventListener('click', () => {
+    document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  });
+  function option(select, id, name, disabled = false) {
+    const item = document.createElement('option');
+    item.value = id;
+    item.textContent = name;
+    item.disabled = disabled;
+    select.append(item);
+  }
+  project.pages.forEach(page => {
+    const generated = Object.hasOwn(templates, page.id);
+    option(pageSelect, page.id, page.title + (generated ? '' : '（未生成）'), !generated);
+  });
+  project.roles.forEach(role => option(roleSelect, role.id, role.name));
+  if (!project.roles.length) {
+    option(roleSelect, '', '未定义角色', true);
+    roleSelect.disabled = true;
+  }
+
+  let lastPageId = null;
+  const runtime = ProtoRuntime.createRuntime({
+    root: document.getElementById('proto-root'),
+    project, templates,
+    onChange(state) {
+      pageSelect.value = state.pageId || '';
+      roleSelect.value = state.roleId || '';
+      const page = project.pages.find(item => item.id === state.pageId);
+      if (lastPageId !== state.pageId) {
+        stateSelect.replaceChildren();
+        (page?.states || []).forEach(item => option(stateSelect, item.id, item.label));
+        stateSelect.disabled = !(page?.states.length);
+        lastPageId = state.pageId;
+      }
+      stateSelect.value = state.stateId || '';
+      frame.dataset.viewport = page?.viewport || project.viewport;
+      meta.dataset.viewport = frame.dataset.viewport;
+      viewportLabel.textContent = frame.dataset.viewport === 'mobile' ? 'Touch 375×812' : 'Operate 1440';
+    },
+    onMessage(message, kind) {
+      notice.textContent = message || defaultNotice;
+      notice.dataset.kind = kind;
+    },
+    onOverflow(result) {
+      overflow.dataset.overflow = String(result.overflow);
+      overflow.textContent = result.overflow ? '横向溢出 ' + result.scrollWidth + 'px' : '布局正常';
+    }
+  });
+
+  // 1. Multi-Page Artboard Overview (for frontend handoff)
+  const boardRuntimes = [];
+  function renderBoard() {
+    boardRuntimes.forEach(r => r.destroy());
+    boardRuntimes.length = 0;
+    boardEl.replaceChildren();
+    boardEl.classList.toggle('is-single', generatedPages.length <= 1);
+    const mobile = generatedPages[0]?.viewport === 'mobile';
+    const scale = mobile ? 0.78 : (generatedPages.length === 1 ? 0.62 : 0.44);
+    generatedPages.forEach((pg, idx) => {
+      const w = pg.viewport === 'mobile' ? 375 : 1440, ht = pg.viewport === 'mobile' ? 812 : 900;
+      const tpl = templates[pg.id];
+      const flowIds = new Set();
+      tpl.content.querySelectorAll('[data-goto-page]').forEach(n => {
+        const tid = n.getAttribute('data-goto-page');
+        if (tid && tid !== pg.id) flowIds.add(tid);
+      });
+      const flowPills = [...flowIds].map(tid => {
+        const target = project.pages.find(x => x.id === tid);
+        return target ? el('span', 'v-flow-pill', '→ ' + target.title) : null;
+      }).filter(Boolean);
+      const openBtn = el('button', 'v-open-btn', '进入试跑');
+      openBtn.type = 'button';
+      openBtn.addEventListener('click', e => { e.stopPropagation(); runtime.setPage(pg.id); setViewMode('play'); });
+      const head = el('div', 'v-artboard-head',
+        el('div', 'v-artboard-title', el('span', 'v-artboard-idx', String(idx + 1).padStart(2, '0')), pg.title, el('span', 'v-artboard-size', w + '×' + ht)),
+        el('div', 'v-artboard-flows', flowPills, openBtn)
+      );
+      const inner = el('div', 'v-artboard-inner proto-surface');
+      inner.style.width = w + 'px';
+      inner.style.minHeight = ht + 'px';
+      inner.style.transform = 'scale(' + scale + ')';
+      const box = el('div', 'v-artboard-box', inner);
+      box.style.width = Math.floor(w * scale) + 'px';
+      box.style.height = Math.floor(ht * scale) + 'px';
+      box.addEventListener('click', () => { runtime.setPage(pg.id); setViewMode('play'); });
+      boardEl.append(el('div', 'v-artboard', head, box));
+      boardRuntimes.push(ProtoRuntime.createRuntime({
+        root: inner, project, templates, initialPageId: pg.id, initialRoleId: roleSelect.value || undefined
+      }));
+    });
+  }
+
+  // 2. Offline Synced PRD Table Renderer (zero innerHTML)
+  function fmtVal(val) {
+    if (!val) return '无';
+    if (typeof val === 'string') return ({ 'phone-cn': '11位手机号', email: '邮箱', number: '数字', integer: '整数' }[val] || val);
+    if (val.type === 'minLength') return '至少 ' + val.value + ' 个字符';
+    if (val.type === 'maxLength') return '最多 ' + val.value + ' 个字符';
+    if (val.type === 'length') return '固定 ' + val.value + ' 个字符';
+    if (val.type === 'range') return '数值范围 ' + (val.min ?? '不限') + ' - ' + (val.max ?? '不限');
+    return JSON.stringify(val);
+  }
+  function accessPill(val) {
+    if (val === 'editable') return el('span', 'v-pill green', '可编辑');
+    if (val === 'readonly') return el('span', 'v-pill', '只读');
+    return el('span', 'v-pill red', '隐藏');
+  }
+  function renderPrd() {
+    const prd = project.prd && typeof project.prd === 'object' ? project.prd : {};
+    const makeTable = (headers, rows, wrapCols) => {
+      const thead = el('thead', '', el('tr', '', headers.map(h => el('th', '', h))));
+      const tbody = el('tbody', '', rows.map(r => el('tr', '', r.map((cell, i) => el('td', wrapCols.has(i) ? 'wrap' : '', cell)))));
+      return el('div', 'v-prd-table-wrap', el('table', '', thead, tbody));
+    };
+    const vpText = vp => vp === 'mobile' ? '移动端（375px）' : '桌面端（1440px）';
+    const nodes = [
+      el('h2', '', '1. 需求背景与项目目标'),
+      el('p', '', prd.background || project.rawRequirement || '尚未填写。')
+    ];
+    if (prd.goals && prd.goals.length) {
+      nodes.push(el('h3', '', '项目目标'), el('ul', '', prd.goals.map(g => el('li', '', g))));
+    }
+    if ((prd.inScope && prd.inScope.length) || (prd.outOfScope && prd.outOfScope.length)) {
+      const scopeItems = [];
+      if (prd.inScope && prd.inScope.length) scopeItems.push(el('li', '', '本期包含：' + prd.inScope.join('；')));
+      if (prd.outOfScope && prd.outOfScope.length) scopeItems.push(el('li', '', '本期不做：' + prd.outOfScope.join('；')));
+      nodes.push(el('h3', '', '需求范围'), el('ul', '', scopeItems));
+    }
+    nodes.push(
+      el('h2', '', '2. 角色与页面总览'),
+      makeTable(['页面 ID', '页面名称', '目标端', '页面状态'], project.pages.map(pg => [
+        pg.id, pg.title, vpText(pg.viewport),
+        pg.states.map(s => s.label + '（' + s.id + (s.locked || s.id === 'submitted_locked' ? '，锁定' : '') + '）').join('、')
+      ]), new Set([3]))
+    );
+    if (prd.businessFlows && prd.businessFlows.length) {
+      nodes.push(el('h2', '', '3. 核心业务流程与状态流转'));
+      prd.businessFlows.forEach(flow => {
+        nodes.push(el('h3', '', flow.title), el('ol', '', flow.steps.map(step => el('li', '', step))));
+      });
+    }
+    const ruleItems = [...(project.confirmedConstraints || []), ...(prd.businessRules || [])];
+    if (ruleItems.length) {
+      nodes.push(el('h2', '', '4. 核心业务规则与约束'), el('ul', '', ruleItems.map(r => el('li', '', r))));
+    }
+    nodes.push(el('h2', '', '5. 页面功能详述（逐页同源）'));
+    const allFields = Object.values(project.fields);
+    const allActions = Object.values(project.actions);
+    project.pages.forEach((pg, idx) => {
+      const ps = (prd.pageSpecs && prd.pageSpecs[pg.id]) || {};
+      const pf = allFields.filter(f => f.pages.includes(pg.id));
+      const pa = allActions.filter(a => Array.isArray(a.pages) && a.pages.includes(pg.id));
+      nodes.push(el('h3', '', '5.' + (idx + 1) + ' ' + pg.title + '（' + pg.id + ' · ' + vpText(pg.viewport) + '）'));
+      if (ps.purpose) nodes.push(el('p', '', '页面定位：' + ps.purpose));
+      if (ps.modules && ps.modules.length) nodes.push(el('ul', '', ps.modules.map(m => el('li', '', m))));
+      if (ps.interactions && ps.interactions.length) nodes.push(el('ul', '', ps.interactions.map(it => el('li', '', '交互：' + it))));
+      if (ps.edgeCases && ps.edgeCases.length) nodes.push(el('ul', '', ps.edgeCases.map(ec => el('li', '', '边界：' + ec))));
+      if (pf.length) {
+        nodes.push(makeTable(
+          ['字段 ID', '字段', '必填', '格式校验', '报错提示', ...project.roles.map(r => r.name)],
+          pf.map(f => [
+            f.id, f.label, f.required ? el('span', 'v-pill blue', '必填') : el('span', 'v-pill', '选填'),
+            fmtVal(f.validation),
+            [f.required ? (f.requiredMessage || '请填写' + f.label) : '', f.errorMessage].filter(Boolean).join('；') || '—',
+            ...project.roles.map(r => accessPill(f.roleAccess[r.id]))
+          ]), new Set([4])
+        ));
+      }
+      if (pa.length) {
+        nodes.push(makeTable(
+          ['动作 ID', '操作', '执行规则', ...project.roles.map(r => r.name)],
+          pa.map(a => [a.id, a.label, a.rule || '—', ...project.roles.map(r => accessPill(a.roleAccess[r.id]))]),
+          new Set([2])
+        ));
+      }
+    });
+    if (prd.acceptanceCriteria && prd.acceptanceCriteria.length) {
+      nodes.push(el('h2', '', '6. 验收标准（QA 清单）'), el('ol', '', prd.acceptanceCriteria.map(ac => el('li', '', ac))));
+    }
+    if (project.openQuestions.length) {
+      nodes.push(el('h2', '', '7. 待确认问题'), el('ul', '', project.openQuestions.map(q => el('li', '', typeof q === 'string' ? q : (q.id ? q.id + ' ' : '') + (q.question || '')))));
+    }
+    prdEl.replaceChildren(...nodes);
+  }
+
+  let viewMode = generatedPages.length > 1 ? 'board' : 'play';
+  function setViewMode(next) {
+    viewMode = next;
+    Object.entries(modeBtns).forEach(([k, btn]) => btn.setAttribute('aria-pressed', String(k === next)));
+    boardEl.hidden = next !== 'board';
+    frame.hidden = next !== 'play';
+    prdEl.hidden = next !== 'prd';
+    pageControl.hidden = next !== 'play';
+    stateControl.hidden = next !== 'play';
+    meta.hidden = next !== 'play';
+    if (next === 'board') renderBoard();
+    if (next === 'prd') renderPrd();
+  }
+  modeBtns.board.addEventListener('click', () => setViewMode('board'));
+  modeBtns.play.addEventListener('click', () => setViewMode('play'));
+  modeBtns.prd.addEventListener('click', () => setViewMode('prd'));
+  pageSelect.addEventListener('change', () => { runtime.setPage(pageSelect.value); notice.textContent = defaultNotice; notice.dataset.kind = 'info'; });
+  roleSelect.addEventListener('change', () => {
+    runtime.setRole(roleSelect.value);
+    boardRuntimes.forEach(r => r.setRole(roleSelect.value));
+    notice.textContent = defaultNotice;
+    notice.dataset.kind = 'info';
+  });
+  stateSelect.addEventListener('change', () => { runtime.setState(stateSelect.value); notice.textContent = defaultNotice; notice.dataset.kind = 'info'; });
+  setViewMode(viewMode);
+})();
+</script>
+</body>
+</html>

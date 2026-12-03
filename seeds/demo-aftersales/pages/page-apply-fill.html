@@ -1,0 +1,31 @@
+<!-- @block:start id="block-heading" -->
+<header class="mobile-header" data-block="block-heading">
+  <h1 data-copy-id="fill-title">体外售后申请</h1>
+  <p class="mobile-help" data-copy-id="fill-intro">请填写申请信息，核对无误后提交。</p>
+</header>
+<!-- @block:end id="block-heading" -->
+
+<!-- @block:start id="block-contact" -->
+<section class="mobile-section" data-block="block-contact">
+  <div class="mobile-field" data-field="contact_phone">
+    <label class="mobile-label" for="apply-phone">联系电话</label>
+    <input id="apply-phone" class="mobile-input" type="tel" inputmode="tel" autocomplete="tel" placeholder="请输入联系电话" />
+  </div>
+  <p class="mobile-help" data-copy-id="phone-hint">请填写便于售后人员联系您的号码。</p>
+</section>
+<!-- @block:end id="block-contact" -->
+
+<!-- @block:start id="block-fault" -->
+<section class="mobile-section" data-block="block-fault">
+  <div class="mobile-field" data-field="fault_description">
+    <label class="mobile-label" for="apply-fault">故障说明</label>
+    <textarea id="apply-fault" class="mobile-textarea" rows="4" placeholder="请简要描述问题"></textarea>
+  </div>
+</section>
+<!-- @block:end id="block-fault" -->
+
+<!-- @block:start id="block-submit" -->
+<footer class="mobile-actions" data-block="block-submit">
+  <button class="mobile-primary" type="button" data-action="next_review" data-submit-form data-goto-page="page-apply-review">下一步核对</button>
+</footer>
+<!-- @block:end id="block-submit" -->

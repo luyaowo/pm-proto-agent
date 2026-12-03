@@ -1,0 +1,18 @@
+{
+  "name": "pm-proto-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "PM 活原型与同源需求工作台",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "init": "node server/cli.js init",
+    "demo": "node server/cli.js demo",
+    "projects": "node server/cli.js list",
+    "export": "node server/cli.js export",
+    "start": "node server/index.js"
+  }
+}

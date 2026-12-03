@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PM 原型工作台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2032%2032%27%3E%3Crect%20width=%2732%27%20height=%2732%27%20rx=%278%27%20fill=%27%233072f6%27/%3E%3Crect%20x=%278%27%20y=%278%27%20width=%2716%27%20height=%276%27%20rx=%272%27%20fill=%27white%27/%3E%3Crect%20x=%278%27%20y=%2717%27%20width=%277%27%20height=%277%27%20rx=%272%27%20fill=%27white%27%20opacity=%27.85%27/%3E%3Crect%20x=%2717%27%20y=%2717%27%20width=%277%27%20height=%277%27%20rx=%272%27%20fill=%27white%27%20opacity=%27.55%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="top-left">
+      <div class="identity">
+        <div class="brandmark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="2" y="2" width="12" height="4.5" rx="1.2" fill="currentColor"/>
+            <rect x="2" y="8.5" width="5.2" height="5.5" rx="1.2" fill="currentColor" opacity=".88"/>
+            <rect x="8.8" y="8.5" width="5.2" height="5.5" rx="1.2" fill="currentColor" opacity=".52"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <span class="brand-title">PM 原型工作台</span>
+          <span class="brand-ver" lang="en">v0.2</span>
+        </div>
+      </div>
+
+      <div class="top-project">
+        <div class="select-wrap project-wrap">
+          <select id="project-select" aria-label="切换项目"></select>
+        </div>
+        <button id="new-project" class="btn subtle" type="button">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span>新建</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="top-modes">
+      <div class="segmented mode-switch" aria-label="主视图模式">
+        <button type="button" id="mode-edit" aria-pressed="true">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="2.5" width="5.2" height="11" rx="1.2" stroke="currentColor" stroke-width="1.4"/><rect x="8.8" y="2.5" width="5.2" height="11" rx="1.2" stroke="currentColor" stroke-width="1.4"/></svg>
+          <span>画板</span>
+        </button>
+        <button type="button" id="mode-preview" aria-pressed="false">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.2 3.5l7.4 4.5-7.4 4.5V3.5Z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/></svg>
+          <span>预览</span>
+        </button>
+        <button type="button" id="mode-prd" aria-pressed="false">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="2.2" width="10" height="11.6" rx="1.6" stroke="currentColor" stroke-width="1.45"/><path d="M5.5 6h5M5.5 8.8h5M5.5 11.4h3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+          <span>PRD 文档</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <span id="connection" class="connection"><i></i><span>连接中</span></span>
+      <button id="theme-toggle" class="btn icon-only" type="button" aria-label="切换浅色或深色模式" title="切换深浅主题">
+        <svg class="icon-sun" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <svg class="icon-moon" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.2 9.9A5.5 5.5 0 0 1 6.1 2.8a5.6 5.6 0 1 0 7.1 7.1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="export-prd" class="btn secondary" type="button">导出 PRD</button>
+      <button id="export-zip" class="btn primary" type="button">
+        <span>导出交付包</span>
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 2.2v6.6m0 0L4.3 6.2M7 8.8l2.7-2.6M2.5 11.5h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="navigation" aria-label="项目与页面">
+      <div class="nav-content" id="nav-content"></div>
+    </aside>
+
+    <section class="canvas-column" aria-label="原型画布">
+      <div class="canvas-header">
+        <div class="canvas-heading">
+          <span id="canvas-kind" class="canvas-kind">原型</span>
+          <h1 id="canvas-title">项目画布</h1>
+          <span id="version" class="version"></span>
+        </div>
+
+        <div class="canvas-tools">
+          <label class="tool-control">
+            <span>角色</span>
+            <div class="select-wrap compact">
+              <select id="role-select" aria-label="切换角色"></select>
+            </div>
+          </label>
+          <label class="tool-control" data-canvas-only>
+            <span>状态</span>
+            <div class="select-wrap compact">
+              <select id="state-select" aria-label="切换页面状态"></select>
+            </div>
+          </label>
+          <label class="tool-control" data-canvas-only>
+            <div class="select-wrap compact zoom-wrap">
+              <select id="zoom-select" aria-label="画布缩放"><option value="fit">适应全部</option><option value="fit-one">聚焦单页</option><option value="1.5">150%</option><option value="1">100%</option><option value=".75">75%</option><option value=".5">50%</option><option value=".35">35%</option><option id="zoom-custom" value="custom" hidden></option></select>
+            </div>
+          </label>
+          <button id="inspector-toggle" class="btn icon-only compact-toggle" type="button" title="收起或展开右侧栏" aria-label="切换右侧栏" aria-pressed="true">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.8" stroke="currentColor" stroke-width="1.4"/><path d="M10.2 2.8v10.4" stroke="currentColor" stroke-width="1.4"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="canvas-stage" id="canvas-stage">
+        <div class="canvas-empty" id="canvas-empty"></div>
+        <div id="board-stage" class="board-stage" hidden></div>
+        <div id="frame-box" class="frame-box" hidden>
+          <iframe id="preview-frame" title="原型预览画布" sandbox="allow-scripts" src="/preview.html"></iframe>
+        </div>
+        <article id="prd-view" class="prd-sheet" hidden aria-label="同源实时 PRD 文档"></article>
+        <div id="float-pin-wrap" class="float-pin-wrap" hidden>
+          <div id="float-table-scope" class="float-table-scope" role="group" aria-label="表格选区层级" hidden></div>
+          <div id="float-pin-bar" class="float-pin-bar">
+            <input id="float-pin-input" class="float-pin-input" type="text" placeholder="说一句怎么改…" aria-label="输入批注修改要求">
+            <button id="float-pin-submit" class="float-pin-btn" type="button" title="钉入批注（Enter）" aria-label="钉入批注">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.7 2.2l4.1 4.1-1.2 1.2-1-.3-2.5 2.5.4 1.9-1 1-2.5-2.5-3.2 3.2-.7-.7 3.2-3.2-2.5-2.5 1-1 1.9.4 2.5-2.5-.3-1 1.2-1.2Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="canvas-dock-wrap" class="canvas-dock-wrap" hidden>
+        <div class="canvas-dock" role="toolbar" aria-label="画布快捷操作">
+          <button id="dock-select" class="dock-icon active" type="button" title="选择与钉批注（点任意画板元素即可编辑）" aria-label="选择工具">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 2.5l9.5 4.2-4.2 1.5-1.5 4.3-3.8-10Z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="dock-pan" class="dock-icon" type="button" title="抓手拖动画板（也可直接拖空白处平移）" aria-label="拖动画板">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6.2 8.2V4.2a.9.9 0 0 1 1.8 0v3.2m0-2.6a.9.9 0 0 1 1.8 0v2.8m0-1.8a.9.9 0 0 1 1.8 0v3.6c0 2.1-1.5 3.6-3.6 3.6h-.8c-1.5 0-2.7-.8-3.4-2.1L2.6 8.5a.9.9 0 0 1 1.4-1.1l2.2 1.8Z" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <span class="dock-sep" aria-hidden="true"></span>
+          <button id="dock-delete" class="dock-icon danger" type="button" title="精准删除当前选中区块（自动留快照）" aria-label="删除区块" disabled>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 4.5h10M6 4.5V3.2c0-.4.3-.7.7-.7h2.6c.4 0 .7.3.7.7v1.3M4.5 4.5l.6 8.3c0 .4.4.7.8.7h4.2c.4 0 .8-.3.8-.7l.6-8.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <span class="dock-sep" aria-hidden="true"></span>
+          <button id="dock-copy-pins" class="dock-pins-btn" type="button" hidden>
+            <span id="dock-pins-count" class="dock-pins-badge">0</span>
+            <span>复制给 AI</span>
+          </button>
+          <button id="dock-preview-toggle" class="dock-primary-btn" type="button">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/><path d="M6.8 5.6l3.8 2.4-3.8 2.4V5.6Z" fill="currentColor"/></svg>
+            <span id="dock-preview-label">试跑预览</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="canvas-footer">
+        <span id="canvas-notice" role="status">选择项目后开始。</span>
+        <div class="footer-right">
+          <span id="viewport-note" class="viewport-note">—</span>
+          <span id="overflow-note" class="overflow-note"><i></i><span>—</span></span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="inspector" aria-label="批注、规则与快照">
+      <div class="inspector-tabs" role="tablist">
+        <button type="button" data-tab="pins" role="tab" aria-selected="true">批注 <span id="pin-tab-count" class="tiny-count" hidden>0</span></button>
+        <button type="button" data-tab="rules" role="tab" aria-selected="false">规则</button>
+        <button type="button" data-tab="history" role="tab" aria-selected="false">快照</button>
+        <button type="button" id="tab-tasks" data-tab="tasks" role="tab" aria-selected="false" hidden>任务 <span id="task-count" class="tiny-count" hidden>0</span></button>
+      </div>
+      <div id="inspector-content" class="inspector-scroll"></div>
+    </aside>
+  </main>
+</div>
+
+<dialog id="modal" class="modal" aria-labelledby="modal-title">
+  <header>
+    <h2 id="modal-title"></h2>
+    <button id="modal-close" class="icon-btn" type="button" aria-label="关闭">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+  <div id="modal-content" class="modal-content"></div>
+  <footer id="modal-footer"></footer>
+</dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="/app.js" type="module"></script>
+</body>
+</html>

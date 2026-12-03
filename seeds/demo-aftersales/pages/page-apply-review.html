@@ -1,0 +1,26 @@
+<!-- @block:start id="block-heading" -->
+<header class="mobile-header" data-block="block-heading">
+  <h1 data-copy-id="review-title">信息核对</h1>
+  <p class="mobile-help" data-copy-id="review-intro">请确认以下申请信息是否准确。</p>
+</header>
+<!-- @block:end id="block-heading" -->
+
+<!-- @block:start id="block-review" -->
+<section class="mobile-section" data-block="block-review">
+  <div class="mobile-field" data-field="contact_phone" data-field-mode="display">
+    <span class="mobile-label">联系电话</span>
+    <span class="mobile-value" data-field-value>—</span>
+  </div>
+  <div class="mobile-field" data-field="fault_description" data-field-mode="display">
+    <span class="mobile-label">故障说明</span>
+    <span class="mobile-value" data-field-value>—</span>
+  </div>
+</section>
+<!-- @block:end id="block-review" -->
+
+<!-- @block:start id="block-submit" -->
+<footer class="mobile-actions" data-block="block-submit">
+  <button class="mobile-secondary" type="button" data-action="back_edit" data-goto-page="page-apply-fill">返回填写</button>
+  <button class="mobile-primary" type="button" data-action="submit_apply" data-write-action data-submit-form data-set-state="submitted_locked" data-set-state-scope="project">确认提交</button>
+</footer>
+<!-- @block:end id="block-submit" -->

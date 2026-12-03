@@ -1,0 +1,152 @@
+/* PM 活原型：B/C 端官方设计变量，页面生成只使用受控类名。 */
+:root {
+  --brand-6: #3072f6; --brand-7: #215acc; --brand-1: #eaf0fe;
+  --font-1: #18191a; --font-2: #313233; --font-3: #626366; --font-4: #939599;
+  --bg-canvas: #f0f2f5; --surface-panel: #ffffff; --border-subtle: #dde0e6;
+  --green: #159a57; --orange: #d97706; --red: #e53935;
+  --radius-sm: 4px; --radius-lg: 8px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px;
+}
+.proto-surface, .proto-surface * { box-sizing: border-box; min-width: 0; }
+.proto-surface [hidden] { display: none !important; }
+.proto-surface {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--font-1); background: var(--bg-canvas); line-height: 1.6;
+  overflow-wrap: anywhere; max-width: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+.proto-surface img, .proto-surface svg, .proto-surface video { max-width: 100%; height: auto; }
+.proto-surface :is(h1,h2,h3,p) { margin: 0; }
+.proto-surface :is(input,select,textarea,button) { font: inherit; color: inherit; }
+.proto-surface :is(input,select,textarea) { max-width: 100%; }
+.proto-surface :is(button,[role="button"]) {
+  cursor: pointer;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, transform 110ms ease-out;
+}
+.proto-surface :is(button,[role="button"]):active:not(:disabled) { transform: scale(0.98); }
+.proto-surface :is(button,input,select,textarea,a):focus-visible {
+  outline: 2px solid var(--brand-6); outline-offset: 2px;
+}
+.proto-surface :is(button,input,select,textarea):disabled { cursor: not-allowed; opacity: .55; }
+.proto-surface .field-required { margin-left: 4px; color: var(--red); font-weight: 600; }
+.proto-surface .field-required-badge {
+  display: inline-block; margin-left: 8px; border-radius: var(--radius-sm);
+  padding: 1px 6px; background: var(--brand-1); color: var(--brand-7);
+  font-size: 11.5px; font-weight: 550; vertical-align: middle;
+}
+.proto-surface .field-error { margin-top: 5px; color: var(--red); font-size: 12.5px; }
+.proto-surface [aria-invalid="true"] { border-color: var(--red) !important; box-shadow: 0 0 0 3px rgba(229, 57, 53, 0.12); }
+.proto-surface .field-readonly {
+  display: block; padding: 9px 12px; color: var(--font-2);
+  background: #f5f7fa; border: 1px solid #eaedf2; border-radius: var(--radius-sm); white-space: pre-wrap;
+}
+.proto-surface .mobile-primary, .proto-surface .desktop-primary,
+.proto-surface .mobile-secondary, .proto-surface .desktop-secondary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid transparent; border-radius: var(--radius-sm);
+  padding: 8px 16px; font-weight: 550; text-decoration: none; text-align: center;
+}
+.proto-surface .mobile-primary, .proto-surface .desktop-primary {
+  color: #fff; background: var(--brand-6);
+  box-shadow: 0 1px 2px rgba(48, 114, 246, 0.25);
+}
+.proto-surface :is(.mobile-primary,.desktop-primary):hover:not(:disabled) { background: var(--brand-7); }
+.proto-surface .mobile-secondary, .proto-surface .desktop-secondary {
+  color: var(--font-2); background: var(--surface-panel); border-color: var(--border-subtle);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.proto-surface .mobile-secondary:hover:not(:disabled),
+.proto-surface .desktop-secondary:hover:not(:disabled) { color: var(--brand-7); border-color: var(--brand-6); background: #f8faff; }
+
+/* Touch / 375：手机预览由外壳提供固定 375 × 812 视口。 */
+.proto-surface[data-viewport="mobile"] {
+  width: 100%; min-height: 100%; display: flex; flex-direction: column;
+  gap: 10px; font-size: 16px;
+}
+.proto-surface[data-viewport="mobile"] :is(input,select,textarea) { font-size: 16px; }
+.proto-surface[data-viewport="mobile"] :is(button,a[role="button"],[data-action],[data-goto-page], [data-open-modal], [data-close-modal],.mobile-touch-row) { min-height: 44px; }
+.proto-surface .mobile-header {
+  padding: 24px 20px 20px; background: var(--surface-panel);
+  border-bottom: 1px solid #eaedf2;
+}
+.proto-surface .mobile-header h1 { font-size: 20px; font-weight: 650; }
+.proto-surface .mobile-header .mobile-help { margin-top: 6px; }
+.proto-surface .mobile-help { color: var(--font-3); font-size: 13px; line-height: 1.65; }
+.proto-surface .mobile-section { padding: 18px 20px; background: var(--surface-panel); }
+.proto-surface .mobile-section > .mobile-field + .mobile-field {
+  margin-top: 16px; padding-top: 16px; border-top: 1px solid #eef0f4;
+}
+.proto-surface .mobile-field { display: grid; gap: 7px; }
+.proto-surface .mobile-label { display: block; color: var(--font-2); font-size: 14.5px; font-weight: 550; }
+.proto-surface .mobile-value { display: block; font-size: 15.5px; color: var(--font-1); white-space: pre-wrap; }
+.proto-surface .mobile-field + .mobile-help { margin-top: 8px; }
+.proto-surface :is(.mobile-input,.mobile-textarea,.mobile-select,.desktop-input,.desktop-select,.desktop-textarea) {
+  width: 100%; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);
+  padding: 8px 12px; background: var(--surface-panel); color: var(--font-1);
+  transition: border-color 120ms ease-out, box-shadow 120ms ease-out;
+}
+.proto-surface :is(.mobile-input,.mobile-textarea,.mobile-select,.desktop-input,.desktop-select,.desktop-textarea):focus {
+  border-color: var(--brand-6);
+  box-shadow: 0 0 0 3px rgba(48, 114, 246, 0.14);
+  outline: none;
+}
+.proto-surface :is(.mobile-input,.mobile-textarea,.mobile-select) { min-height: 44px; font-size: 16px; }
+.proto-surface :is(.mobile-textarea,.desktop-textarea) { resize: vertical; }
+.proto-surface :is(input,textarea)::placeholder { color: var(--font-4); }
+.proto-surface .mobile-actions {
+  position: sticky; bottom: 0; margin-top: auto; padding: 12px 20px max(16px, env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  background: var(--surface-panel); border-top: 1px solid #eaedf2;
+  z-index: 1;
+}
+.proto-surface .mobile-actions > :is(button,a) { flex: 1 1 0; min-height: 44px; }
+.proto-surface .mobile-actions > [hidden] { display: none !important; }
+.proto-surface .mobile-touch-row { display: flex; align-items: center; gap: 8px; }
+
+/* Operate / 1440：布局防横向撑开、密集表格、单层精致面板。 */
+.proto-surface[data-viewport="desktop"] {
+  width: 100%; max-width: 1440px; margin-inline: auto; padding: 24px 28px; font-size: 14px;
+}
+.proto-surface .desktop-header {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 16px; margin-bottom: 20px;
+}
+.proto-surface .desktop-header h1 { font-size: 20px; font-weight: 650; }
+.proto-surface .desktop-panel {
+  padding: 20px 22px; background: var(--surface-panel); border-radius: var(--radius-lg);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.05);
+}
+.proto-surface .desktop-panel + .desktop-panel { margin-top: 16px; }
+.proto-surface .desktop-panel .desktop-panel { padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+.proto-surface .desktop-grid { display: grid; gap: 16px 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.proto-surface .desktop-grid-3 { display: grid; gap: 16px 20px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.proto-surface :is(.desktop-grid,.desktop-grid-3) > * { min-width: 0; }
+.proto-surface .desktop-toolbar, .proto-surface .desktop-actions, .proto-surface .desktop-filters {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+}
+.proto-surface .desktop-toolbar { justify-content: space-between; }
+.proto-surface .desktop-toolbar h2 { font-size: 15px; font-weight: 650; }
+.proto-surface .desktop-field { display: grid; gap: 6px; }
+.proto-surface .desktop-label { font-size: 13px; color: var(--font-2); font-weight: 550; }
+.proto-surface :is(.desktop-input,.desktop-select,.desktop-textarea,.desktop-primary,.desktop-secondary) { min-height: 36px; font-size: 13.5px; }
+.proto-surface table, .proto-surface .desktop-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; }
+.proto-surface :is(th,td) { padding: 11px 14px; border-bottom: 1px solid #eceff4; text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
+.proto-surface th { background: #f7f8fa; color: var(--font-3); font-weight: 600; font-size: 12.5px; }
+.proto-surface tbody tr:hover td { background: #fafbfd; }
+.proto-surface .numeric { text-align: right; font-variant-numeric: tabular-nums; }
+.proto-surface .truncate { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.proto-surface .divider { margin-block: 16px; border: 0; border-top: 1px solid #eceff4; }
+.proto-surface .muted { color: var(--font-3); font-size: 13px; }
+.proto-surface .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--brand-1); color: var(--brand-7); font-size: 12px; font-weight: 550; }
+.proto-surface .badge-success { color: var(--green); background: #e8f5ed; }
+.proto-surface .badge-warning { color: var(--orange); background: #fff3de; }
+.proto-surface .badge-error { color: var(--red); background: #ffeded; }
+.proto-surface dialog, .proto-surface [data-modal] {
+  width: min(480px, 94%); max-width: 94%; padding: 20px 22px; border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg); color: var(--font-1); background: var(--surface-panel);
+  box-shadow: 0 20px 56px rgba(15, 23, 42, 0.18);
+}
+.proto-surface dialog::backdrop { background: #18191a55; }
+@media (max-width: 640px) {
+  .proto-surface .desktop-grid, .proto-surface .desktop-grid-3 { grid-template-columns: minmax(0, 1fr); }
+}

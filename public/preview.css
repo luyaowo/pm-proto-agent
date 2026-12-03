@@ -1,0 +1,153 @@
+html,body { margin: 0; min-height: 100%; width: 100%; background: var(--bg-canvas); }
+body { min-height: 100dvh; position: relative; }
+#proto-root { min-height: 100dvh; }
+#proto-root[data-wb-mode="edit"] [data-block],
+#proto-root[data-wb-mode="edit"] :is(button,input,textarea,select,a) { cursor: default; }
+
+#wb-pin-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  overflow: hidden;
+}
+
+/* Figma-style sharp selection & hover vector boxes */
+.wb-frame-box {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  border-radius: 2px;
+}
+.wb-hover-box {
+  border: 1.5px solid rgba(13, 153, 255, 0.88);
+  background: rgba(13, 153, 255, 0.035);
+  z-index: 51;
+}
+.wb-block-box {
+  border: 2px solid #0d99ff;
+  background: rgba(13, 153, 255, 0.025);
+  z-index: 52;
+}
+.wb-block-box.is-dashed {
+  border: 1.5px dashed rgba(13, 153, 255, 0.72);
+  background: transparent;
+}
+.wb-block-box.is-dashed .wb-handle { display: none; }
+.wb-target-box {
+  border: 2px solid #f43f5e;
+  background: rgba(244, 63, 94, 0.04);
+  z-index: 53;
+}
+
+/* Onlook-style subtle CSS Box-Model padding guides */
+.wb-pad {
+  position: absolute;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 10.5px/1 ui-monospace, "SF Mono", Menlo, monospace;
+  color: #16a34a;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(22, 163, 74, 0.14),
+    rgba(22, 163, 74, 0.14) 3px,
+    rgba(22, 163, 74, 0.03) 3px,
+    rgba(22, 163, 74, 0.03) 7px
+  );
+}
+.wb-pad-top { top: 0; left: 0; right: 0; }
+.wb-pad-bottom { bottom: 0; left: 0; right: 0; }
+.wb-pad-left { top: 0; bottom: 0; left: 0; }
+.wb-pad-right { top: 0; bottom: 0; right: 0; }
+
+/* Flush top-left Figma label tag */
+.wb-box-tag {
+  position: absolute;
+  left: -1px;
+  top: -22px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 3px 3px 0 0;
+  background: #0d99ff;
+  color: #ffffff;
+  font: 600 11.5px/20px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  white-space: nowrap;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 2px 6px rgba(13, 153, 255, 0.28);
+}
+.wb-hover-box .wb-box-tag {
+  background: rgba(13, 153, 255, 0.92);
+  font-weight: 550;
+}
+.wb-target-box .wb-box-tag {
+  background: #f43f5e;
+  box-shadow: 0 2px 8px rgba(244, 63, 94, 0.3);
+}
+.wb-frame-box.tag-inside .wb-box-tag {
+  top: 0;
+  border-radius: 0 0 3px 0;
+}
+.wb-frame-box.tag-right .wb-box-tag {
+  left: auto;
+  right: -1px;
+}
+
+/* Figma 4-corner white-center square handles */
+.wb-handle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #ffffff;
+  border: 1.5px solid #0d99ff;
+  border-radius: 1.5px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18);
+}
+.wb-target-box .wb-handle { border-color: #f43f5e; }
+.wb-h-nw { left: -4px; top: -4px; }
+.wb-h-ne { right: -4px; top: -4px; }
+.wb-h-sw { left: -4px; bottom: -4px; }
+.wb-h-se { right: -4px; bottom: -4px; }
+
+#wb-pins-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+}
+.wb-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 999px;
+  border: 2.5px solid #ffffff;
+  background: #3072f6;
+  color: #ffffff;
+  font: 700 13px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(48, 114, 246, 0.45), 0 1px 3px rgba(15, 23, 42, 0.25);
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out, background-color 120ms ease-out;
+}
+.wb-pin:hover {
+  transform: translate(-50%, -50%) scale(1.14);
+  background: #215acc;
+}
+.wb-pin.active {
+  transform: translate(-50%, -50%) scale(1.18);
+  background: #f43f5e;
+  box-shadow: 0 0 0 5px rgba(244, 63, 94, 0.26), 0 4px 14px rgba(244, 63, 94, 0.42);
+}
+.wb-pin.detached {
+  background: #d97706;
+  border-style: dashed;
+}

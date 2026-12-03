@@ -1,0 +1,80 @@
+{
+  "id": "demo-aftersales",
+  "title": "体外售后申请",
+  "viewport": "mobile",
+  "specRevision": 0,
+  "rawRequirement": "患者填写体外售后申请，进入信息核对页，核对无误后提交。评审时支持调整联系电话必填规则及财务核查角色的提交权限。",
+  "confirmedConstraints": [
+    "申请填写页与信息核对页共用同一字段定义。",
+    "返回填写页时保留已填信息。",
+    "提交锁定状态优先于角色权限与字段校验。"
+  ],
+  "roles": [
+    { "id": "patient", "name": "患者本人" },
+    { "id": "auditor", "name": "财务核查" }
+  ],
+  "pages": [
+    {
+      "id": "page-apply-fill",
+      "title": "申请填写",
+      "viewport": "mobile",
+      "states": [
+        { "id": "normal", "label": "待填写" },
+        { "id": "submitted_locked", "label": "已提交锁定", "locked": true }
+      ]
+    },
+    {
+      "id": "page-apply-review",
+      "title": "信息核对",
+      "viewport": "mobile",
+      "states": [
+        { "id": "normal", "label": "待确认" },
+        { "id": "submitted_locked", "label": "已提交锁定", "locked": true }
+      ]
+    }
+  ],
+  "fields": {
+    "contact_phone": {
+      "id": "contact_phone",
+      "label": "联系电话",
+      "required": false,
+      "validation": "11位手机号",
+      "errorMessage": "请输入有效的11位手机号",
+      "pages": ["page-apply-fill", "page-apply-review"],
+      "roleAccess": { "patient": "editable", "auditor": "readonly" }
+    },
+    "fault_description": {
+      "id": "fault_description",
+      "label": "故障说明",
+      "required": false,
+      "validation": "",
+      "errorMessage": "",
+      "pages": ["page-apply-fill", "page-apply-review"],
+      "roleAccess": { "patient": "editable", "auditor": "readonly" }
+    }
+  },
+  "actions": {
+    "next_review": {
+      "id": "next_review",
+      "label": "下一步核对",
+      "rule": "校验当前可编辑字段，通过后进入信息核对页。",
+      "pages": ["page-apply-fill"],
+      "roleAccess": { "patient": "editable", "auditor": "editable" }
+    },
+    "back_edit": {
+      "id": "back_edit",
+      "label": "返回填写",
+      "rule": "返回申请填写页，并保留本次已填写内容。",
+      "pages": ["page-apply-review"],
+      "roleAccess": { "patient": "editable", "auditor": "editable" }
+    },
+    "submit_apply": {
+      "id": "submit_apply",
+      "label": "确认提交",
+      "rule": "在允许提交的状态与角色下校验并提交申请。",
+      "pages": ["page-apply-review"],
+      "roleAccess": { "patient": "editable", "auditor": "editable" }
+    }
+  },
+  "openQuestions": []
+}

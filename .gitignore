@@ -1,0 +1,7 @@
+
+.DS_Store
+*.log
+
+# Local vendoring build dependencies only
+.vendor-build/
+node_modules/
