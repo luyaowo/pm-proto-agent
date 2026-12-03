@@ -9,7 +9,13 @@ description: 在 WorkBuddy、Antigravity 或 Claude Code 中一句话生成并�
 
 ## 引擎路径定位
 
-脚本入口位于 `pm-proto-agent/server/cli.js`（默认在当前工作区的 `PM原型工作台方案/pm-proto-agent/server/cli.js`，若安装在其他位置请按实际路径调用，下文简写为 `<CLI>`）：
+优先直接调用一键安装器注册的全局命令（无需关心仓库解压位置）：
+
+```sh
+~/.pm-proto-workbench/bin/pm-proto <子命令> ...
+```
+
+若本机未运行一键安装器，则调用仓库内脚本 `pm-proto-agent/server/cli.js`（默认在当前工作区的 `PM原型工作台方案/pm-proto-agent/server/cli.js`，下文统一简写为 `<CLI>`，调用形式为 `node "<CLI>" <子命令> ...` 或直接 `~/.pm-proto-workbench/bin/pm-proto <子命令> ...`）：
 
 ```sh
 node "<CLI>" <子命令> ...
