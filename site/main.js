@@ -465,8 +465,8 @@
 
   /* ---------- 6. Mac 1-Click Install Mode Switch & Copy ---------- */
   const INSTALL_SNIPPETS = {
-    ai: '请帮我安装并启动这个文件夹里的 PM 原型工作台：运行里面的 bash 启动工作台.command，确认安装完成后告诉我怎么打开。',
-    cmd: 'cd pm-proto-agent && bash 启动工作台.command'
+    ai: '请帮我从 GitHub 安装并启动 PM 原型工作台：运行 git clone https://github.com/luyaowo/pm-proto-agent.git && cd pm-proto-agent && bash 启动工作台.command，确认安装完成后告诉我怎么打开。',
+    cmd: 'git clone https://github.com/luyaowo/pm-proto-agent.git && cd pm-proto-agent && bash 启动工作台.command'
   };
   const imBtns = [...document.querySelectorAll('.im-btn')];
   const installCode = $('install-code');
