@@ -297,7 +297,7 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
   try{
     const workbench=await createWorkbench();
     const url=await workbench.listen();
-    console.log('PM 原型工作台已启动：'+url);
+    console.log('PM 工作台已启动：'+url);
     console.log('请仅将此工作区交给外部客户端：'+workbench.store.config.exchangeDir);
     if(workbench.skill.modified)console.warn('工作区技能文件与当前模板不同，已保留现有文件。');
     const stop=async()=>{await workbench.close();process.exit(0);};

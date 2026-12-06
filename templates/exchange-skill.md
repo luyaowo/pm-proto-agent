@@ -1,6 +1,6 @@
 ---
 name: pm-proto-exchange
-description: PM 原型工作台的文件任务交接。仅在当前 exchange 工作区读取 inbox 中指定任务单并把一个候选 JSON 回包写入 outbox。
+description: PM 工作台的文件任务交接。仅在当前 exchange 工作区读取 inbox 中指定任务单并把一个候选 JSON 回包写入 outbox。
 ---
 
 # PM 原型任务交接

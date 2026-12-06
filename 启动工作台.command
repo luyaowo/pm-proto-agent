@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# PM 原型工作台 · Mac 全自动安装与启动器
-# 安装完成后会生成 ~/Applications/PM原型工作台.app（无黑框独立窗口）+ 开机后台常驻服务
+# PM 工作台 · Mac 全自动安装与启动器
+# 安装完成后会生成 ~/Applications/PM工作台.app（无黑框独立窗口）+ 开机后台常驻服务
 # 以后再也不用敲终端或记网址，直接在 启动台 / 聚焦搜索 / Dock 点图标即可打开。
 
 APP_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -14,7 +14,8 @@ LOG_FILE="${WORKBENCH_HOME}/server.log"
 LAUNCH_AGENTS_DIR="${HOME}/Library/LaunchAgents"
 PLIST_LABEL="com.pm-proto.workbench"
 PLIST_PATH="${LAUNCH_AGENTS_DIR}/${PLIST_LABEL}.plist"
-MAC_APP_DIR="${HOME}/Applications/PM原型工作台.app"
+MAC_APP_DIR="${HOME}/Applications/PM工作台.app"
+LEGACY_MAC_APP_DIR="${HOME}/Applications/PM原型工作台.app"
 PORT="${PROTO_PORT:-4317}"
 URL="http://127.0.0.1:${PORT}/"
 NODE_VERSION="v22.14.0"
@@ -219,8 +220,11 @@ if [ "$READY" -ne 1 ]; then
 fi
 echo "✅ 后台服务已常驻运行（开机自动启动）：${URL}"
 
-# 5. 生成极轻 Mac 桌面应用 ~/Applications/PM原型工作台.app（无黑框、独立无地址栏窗口）
+# 5. 生成极轻 Mac 桌面应用 ~/Applications/PM工作台.app（无黑框、独立无地址栏窗口）
 build_mac_app() {
+  if [ -d "${LEGACY_MAC_APP_DIR}" ] && [ "${LEGACY_MAC_APP_DIR}" != "${MAC_APP_DIR}" ]; then
+    rm -rf "${LEGACY_MAC_APP_DIR}"
+  fi
   mkdir -p "${MAC_APP_DIR}/Contents/MacOS" "${MAC_APP_DIR}/Contents/Resources"
   cat > "${MAC_APP_DIR}/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -228,9 +232,9 @@ build_mac_app() {
 <plist version="1.0">
 <dict>
   <key>CFBundleName</key>
-  <string>PM原型工作台</string>
+  <string>PM工作台</string>
   <key>CFBundleDisplayName</key>
-  <string>PM原型工作台</string>
+  <string>PM工作台</string>
   <key>CFBundleIdentifier</key>
   <string>com.pm-proto.workbench.app</string>
   <key>CFBundleVersion</key>
@@ -307,7 +311,7 @@ fi
 
 echo ""
 echo "------------------------------------------------------------"
-echo "  以后打开方式：⌘+空格 搜「PM原型工作台」，或把图标拖到 Dock 栏"
+echo "  以后打开方式：⌘+空格 搜「PM工作台」，或把图标拖到 Dock 栏"
 echo "  （开机自动常驻后台，无需再开终端、无需记网址）"
 echo "  应用位置：${MAC_APP_DIR}"
 echo "  网页备选：${URL}"

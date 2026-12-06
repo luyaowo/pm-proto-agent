@@ -25,4 +25,4 @@ if command -v lsof >/dev/null 2>&1; then
   fi
 fi
 
-echo "✅ 已停止 PM 原型工作台后台服务。"
+echo "✅ 已停止 PM 工作台后台服务。"
