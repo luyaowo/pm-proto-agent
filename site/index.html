@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PM 原型工作台 · 原型与 PRD 同源的本地工程工作台</title>
+<meta name="description" content="画板可视化点选批注、HTML5 parse5 防改崩门禁、字段与角色权限双向同步 7 章成品 PRD、零依赖断网双击交付。适配 WorkBuddy、Antigravity、Codex 与 Claude Code。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2032%2032%27%3E%3Crect%20width=%2732%27%20height=%2732%27%20rx=%278%27%20fill=%27%233072f6%27/%3E%3Crect%20x=%277%27%20y=%277%27%20width=%2718%27%20height=%277%27%20rx=%272%27%20fill=%27white%27/%3E%3Crect%20x=%277%27%20y=%2717%27%20width=%278%27%20height=%278%27%20rx=%272%27%20fill=%27white%27%20opacity=%27.86%27/%3E%3Crect%20x=%2717%27%20y=%2717%27%20width=%278%27%20height=%278%27%20rx=%272%27%20fill=%27white%27%20opacity=%27.56%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳至正文内容</a>
+<div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-bar"></span></div>
+
+<header class="site-header" id="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="#top" aria-label="PM 原型工作台首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <rect x="2" y="2" width="12" height="4.5" rx="1.2" fill="currentColor"/>
+          <rect x="2" y="8.5" width="5.2" height="5.5" rx="1.2" fill="currentColor" opacity=".86"/>
+          <rect x="8.8" y="8.5" width="5.2" height="5.5" rx="1.2" fill="currentColor" opacity=".52"/>
+        </svg>
+      </span>
+      <span class="brand-name">PM 原型工作台</span>
+      <span class="brand-tag" lang="en">pm-proto v0.2</span>
+    </a>
+
+    <nav class="header-nav" aria-label="主导航">
+      <a href="#sync-demo">同源演示</a>
+      <a href="#workflow">工作流</a>
+      <a href="#guard">五级门禁</a>
+      <a href="#agents">多端接入</a>
+      <a href="#install" class="nav-install">Mac 一键安装</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main-content">
+  <!-- Section 1: Asymmetric Drafting-Instrument Hero -->
+  <section class="hero" id="top">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="shell hero-layout">
+      <div class="hero-copy">
+        <div class="eyebrow-row reveal" data-reveal style="--delay: 0ms">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="mono-meta" lang="en">LOCAL-FIRST · ZERO DEPENDENCY · PARSE5 HTML5 GATE</span>
+        </div>
+
+        <h1 class="hero-title reveal" data-reveal style="--delay: 70ms">
+          原型改完，<br>PRD 已经写好了。
+        </h1>
+
+        <p class="hero-lead reveal" data-reveal style="--delay: 140ms">
+          一套专给产品经理的本地工程工作台。把页面原型、字段校验、角色权限和 7 章成品 PRD 钉在同一份 <code lang="en">project.json</code> 契约上：画板点选批注，HTML5 门禁防改崩，导出单文件断网双击即可评审开发。
+        </p>
+
+        <div class="hero-actions reveal" data-reveal style="--delay: 210ms">
+          <a class="btn-primary" href="#install">
+            <span>在 Mac 上一键安装</span>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8h9m0 0L8.8 4.3M12.5 8l-3.7 3.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="btn-ghost" href="#sync-demo">先试一下同源联动</a>
+        </div>
+
+        <dl class="hero-specs reveal" data-reveal style="--delay: 280ms">
+          <div>
+            <dt>唯一真相源</dt>
+            <dd lang="en">project.json</dd>
+          </div>
+          <div>
+            <dt>外部运行时依赖</dt>
+            <dd lang="en">0 packages</dd>
+          </div>
+          <div>
+            <dt>自动化门禁校验</dt>
+            <dd lang="en">61 / 61 pass</dd>
+          </div>
+          <div>
+            <dt>交付形态</dt>
+            <dd>单文件 HTML + PRD.md</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Interactive Live Workbench Specimen -->
+      <div class="hero-specimen reveal" data-reveal style="--delay: 160ms" aria-label="交互式工作台画板标本">
+        <div class="specimen-chrome">
+          <div class="specimen-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="specimen-tabs" role="tablist" aria-label="标本视图切换">
+            <button type="button" class="sp-tab active" data-sp-view="board" aria-selected="true">画板</button>
+            <button type="button" class="sp-tab" data-sp-view="prd" aria-selected="false">PRD 文档</button>
+          </div>
+          <span class="specimen-url" lang="en">127.0.0.1:4317</span>
+        </div>
+
+        <!-- Specimen View 1: Interactive Artboard with Box-Model & Column Selection -->
+        <div class="specimen-stage" id="sp-board-view">
+          <div class="artboard-label-bar">
+            <span class="ab-idx" lang="en">02</span>
+            <span class="ab-name">发起对账单</span>
+            <span class="ab-dim" lang="en">1440 × 900</span>
+            <span class="ab-flow">→ 财务审批</span>
+          </div>
+
+          <div class="mini-proto" id="hero-mini-proto">
+            <!-- Floating frosted pin bar anchored dynamically above selected target -->
+            <div class="mini-float-wrap" id="mini-float-wrap">
+              <div class="mini-scope-bar" id="mini-scope-bar" hidden>
+                <button type="button" class="ms-btn" data-ms="td">单元格</button>
+                <button type="button" class="ms-btn" data-ms="tr">第 2 行</button>
+                <button type="button" class="ms-btn active" data-ms="col">第 4 列（整列）</button>
+                <button type="button" class="ms-btn" data-ms="table">整表</button>
+              </div>
+              <div class="mini-pin-pill">
+                <span class="mini-pin-prompt" id="mini-pin-prompt">改「表格第 4 列「小计（元）」（整列）」…</span>
+                <button type="button" class="mini-pin-go" id="mini-pin-go" aria-label="模拟钉入批注">
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.7 2.2l4.1 4.1-1.2 1.2-1-.3-2.5 2.5.4 1.9-1 1-2.5-2.5-3.2 3.2-.7-.7 3.2-3.2-2.5-2.5 1-1 1.9.4 2.5-2.5-.3-1 1.2-1.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="mp-header">
+              <div>
+                <strong>发起对账单</strong>
+                <span>常州鼎信汽贸有限公司 · POL-SALES-2026Q4</span>
+              </div>
+              <span class="mp-badge">草稿填写</span>
+            </div>
+
+            <div class="mp-table-card" data-pick="table" id="mp-table-card">
+              <div class="mp-card-head">
+                <span>返利明细（DMS 同步）</span>
+                <span class="mp-chip" lang="en">4 行 · ¥386,400.00</span>
+              </div>
+              <table class="mp-table">
+                <thead>
+                  <tr>
+                    <th data-pick="col-1">车型 / 项目</th>
+                    <th data-pick="col-2" class="num">数量</th>
+                    <th data-pick="col-3" class="num">单台返利</th>
+                    <th data-pick="col-4" class="num is-col-selected">小计（元）</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>星耀 S7 四驱旗舰版</td>
+                    <td class="num">18</td>
+                    <td class="num">6,200.00</td>
+                    <td class="num is-col-selected">111,600.00</td>
+                  </tr>
+                  <tr data-pick="row-2">
+                    <td>星耀 X5 混动版</td>
+                    <td class="num">32</td>
+                    <td class="num">3,900.00</td>
+                    <td class="num is-col-selected">124,800.00</td>
+                  </tr>
+                  <tr>
+                    <td>明细合计</td>
+                    <td class="num">94</td>
+                    <td class="num">-</td>
+                    <td class="num is-col-selected"><strong>386,400.00</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="mp-footer-bar">
+              <div class="mp-field-pill" data-pick="amount">
+                <span>申报返利总额 *</span>
+                <strong lang="en">386,400.00</strong>
+                <em class="pad-hint" aria-hidden="true">16</em>
+              </div>
+              <button type="button" class="mp-submit-btn" data-pick="submit">提交财务审批</button>
+            </div>
+          </div>
+
+          <div class="specimen-foot-tip">
+            <span id="specimen-status">点击表头、单元格或按钮，体验盒子模型点选与表格选列</span>
+            <span class="specimen-pin-counter" id="specimen-pin-counter">待发批注 <b lang="en">1</b></span>
+          </div>
+        </div>
+
+        <!-- Specimen View 2: Live Synced 7-Chapter PRD Preview -->
+        <div class="specimen-prd" id="sp-prd-view" hidden>
+          <div class="sp-prd-head">
+            <span class="sp-prd-pill">同源实时 PRD</span>
+            <span lang="en">v11 · dealer-rebate-recon</span>
+          </div>
+          <div class="sp-prd-doc">
+            <div class="sp-prd-h">5.2 发起对账单（page-create · 桌面端 1440px）</div>
+            <p class="sp-prd-p">页面定位：区域经理按结算周期创建或修改经销商返利对账单，核对 DMS 返利明细并填报申报金额后提交财务审批。</p>
+            <div class="sp-prd-sub">本页字段规则与角色权限（同源）</div>
+            <table class="sp-prd-table">
+              <thead>
+                <tr><th>字段</th><th>必填</th><th>校验口径</th><th>区域经理</th><th>财务审核</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>经销商</td><td><span class="t-req">必填</span></td><td>必选</td><td><span class="t-ok">可编辑</span></td><td><span class="t-hide">隐藏</span></td></tr>
+                <tr><td>申报返利总额</td><td><span class="t-req">必填</span></td><td lang="en">0.01 - 50,000,000</td><td><span class="t-ok">可编辑</span></td><td><span class="t-hide">隐藏</span></td></tr>
+                <tr><td>备注说明</td><td><span class="t-opt">选填</span></td><td>无</td><td><span class="t-ok">可编辑</span></td><td><span class="t-hide">隐藏</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Problem Statement as Architectural Contrast Strip -->
+  <section class="contrast-band">
+    <div class="shell">
+      <div class="section-intro reveal" data-reveal>
+        <span class="sec-index" lang="en">01 / WHY THIS EXISTS</span>
+        <h2>AI 画界面已经很快，真正耗掉产品经理时间的是「改崩」和「重写文档」。</h2>
+      </div>
+
+      <div class="contrast-grid reveal" data-reveal style="--delay: 90ms">
+        <div class="contrast-col old-way">
+          <div class="col-kicker">传统 AI 画原型</div>
+          <ul class="contrast-list">
+            <li>
+              <strong>改 A 崩 B</strong>
+              <span>让 AI 改表格里的一列，它顺手重绘了整页 HTML，把上一轮调好的弹窗和表单校验全冲丢。</span>
+            </li>
+            <li>
+              <strong>原型和 PRD 两张皮</strong>
+              <span>评审会上把「申报金额」改成必填、把财务角色改成只读，会后还得手动去飞书改一遍文档。</span>
+            </li>
+            <li>
+              <strong>挑细节全靠文字描述位置</strong>
+              <span>「把第二个卡片表格第四列表头改一下」来回说三轮，AI 还是改错地方。</span>
+            </li>
+            <li>
+              <strong>发给研发打不开</strong>
+              <span>依赖本地 Dev Server 或外链 CDN，内网环境或老板直接双击文件一片空白。</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="contrast-col new-way">
+          <div class="col-kicker">PM 原型工作台</div>
+          <ul class="contrast-list">
+            <li>
+              <strong><code lang="en">parse5</code> HTML5 真实 DOM 门禁</strong>
+              <span>按五级最小影响面边界执行，改规则不动 HTML，改单块字节级切片，其他区块 1 字节不变。</span>
+            </li>
+            <li>
+              <strong>同源 7 章成品 PRD</strong>
+              <span>需求背景、业务流程、逐页详述、字段权限与 QA 验收清单同源编译，改一次规则全链路同步。</span>
+            </li>
+            <li>
+              <strong>画板直点 + 表格一键选行选列</strong>
+              <span>支持 CSS 盒子模型选大盒与小元素，悬浮磨砂条连续钉批注，打包一次丢给 AI 合并改。</span>
+            </li>
+            <li>
+              <strong>单文件断网双击交付</strong>
+              <span>导出单个 <code lang="en">index.html</code>（画板总览 / 交互试跑 / 同源 PRD 三视图）与 <code lang="en">PRD.md</code>，零外链。</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Interactive Single-Source Live Sync Sandbox -->
+  <section class="sync-section" id="sync-demo">
+    <div class="shell">
+      <div class="section-intro reveal" data-reveal>
+        <span class="sec-index" lang="en">02 / SINGLE SOURCE OF TRUTH</span>
+        <h2>改一次规则，原型交互、PRD 表格、JSON 契约三处同时生效。</h2>
+        <p class="sec-desc">不用看宣传图，直接在下方点一下开关或切换角色，感受真正的同源联动。</p>
+      </div>
+
+      <div class="sync-console reveal" data-reveal style="--delay: 80ms">
+        <!-- Left Control Panel (Real Workbench Rule Style) -->
+        <div class="sync-panel sync-controls">
+          <div class="panel-head">
+            <span class="panel-title">规则面板</span>
+            <span class="panel-meta">即时写入 <code lang="en">project.json</code></span>
+          </div>
+
+          <div class="ctrl-group">
+            <label class="ctrl-label" for="demo-role">当前预览角色</label>
+            <div class="seg-group" id="demo-role-group" role="radiogroup" aria-label="切换预览角色">
+              <button type="button" class="seg-btn active" data-demo-role="rm" aria-checked="true">区域经理</button>
+              <button type="button" class="seg-btn" data-demo-role="fin" aria-checked="false">财务审核</button>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <span class="ctrl-label">页面状态</span>
+            <div class="seg-group" id="demo-state-group" role="radiogroup" aria-label="切换单据状态">
+              <button type="button" class="seg-btn active" data-demo-state="draft" aria-checked="true">草稿填写</button>
+              <button type="button" class="seg-btn" data-demo-state="locked" aria-checked="false">已通过锁定</button>
+            </div>
+          </div>
+
+          <div class="ctrl-divider"></div>
+
+          <div class="ctrl-rule-row">
+            <span class="crr-name">申报返利总额</span>
+            <button type="button" class="crr-req active" id="demo-req-toggle" aria-pressed="true">必</button>
+            <select class="crr-select" id="demo-access-select" aria-label="调整申报返利总额权限">
+              <option value="editable">可编辑</option>
+              <option value="readonly">只读</option>
+              <option value="hidden">隐藏</option>
+            </select>
+          </div>
+
+          <div class="ctrl-rule-row">
+            <span class="crr-name">通过并锁定</span>
+            <span class="crr-tag" id="demo-action-tag">财务可执行</span>
+          </div>
+
+          <div class="ctrl-footnote">
+            优先级铁律：<strong>页面锁定 &gt; 角色权限 &gt; 必填校验</strong>。锁定时即使角色拥有编辑权限，也会强制只读阻断写操作。
+          </div>
+        </div>
+
+        <!-- Middle: Live Prototype Form Preview -->
+        <div class="sync-panel sync-proto" id="sync-proto-panel">
+          <div class="panel-head">
+            <span class="panel-title">交互原型画布</span>
+            <span class="panel-badge" id="demo-state-badge">草稿填写</span>
+          </div>
+
+          <div class="sp-form-body">
+            <div class="sp-field" id="demo-amount-wrap">
+              <label for="demo-amount-input">
+                <span>申报返利总额（元）</span>
+                <em id="demo-req-star">*</em>
+              </label>
+              <input id="demo-amount-input" type="text" value="386400.00" placeholder="输入申报返利总额">
+              <div class="sp-field-hint" id="demo-field-msg">数值范围 0.01 - 50,000,000，须与 DMS 明细合计一致</div>
+            </div>
+
+            <div class="sp-hidden-placeholder" id="demo-hidden-notice" hidden>
+              当前角色对该字段无查看权限（已按规则自动隐藏）
+            </div>
+
+            <div class="sp-actions-row">
+              <button type="button" class="sp-act-primary" id="demo-submit-btn">提交财务审批</button>
+              <button type="button" class="sp-act-secondary" id="demo-approve-btn" hidden>通过并锁定</button>
+            </div>
+            <div class="sp-runtime-toast" id="demo-runtime-toast" aria-live="polite">点击按钮可试跑真实校验与权限阻断</div>
+          </div>
+        </div>
+
+        <!-- Right: Live Synced PRD Row + Spec Diff -->
+        <div class="sync-panel sync-prd-out" id="sync-prd-panel">
+          <div class="panel-head">
+            <span class="panel-title">同源 PRD 文档（实时编译）</span>
+            <span class="panel-meta" id="demo-rev" lang="en">specRevision: v11</span>
+          </div>
+
+          <div class="sp-md-box">
+            <div class="sp-md-heading">#### 5.2 发起对账单 · 字段规则（同源）</div>
+            <div class="sp-md-table-wrap">
+              <table class="sp-md-table">
+                <thead>
+                  <tr><th>字段</th><th>必填</th><th>区域经理</th><th>财务审核</th></tr>
+                </thead>
+                <tbody>
+                  <tr id="demo-prd-row">
+                    <td>申报返利总额</td>
+                    <td id="demo-prd-req"><span class="t-req">是</span></td>
+                    <td id="demo-prd-rm"><span class="t-ok">可编辑</span></td>
+                    <td id="demo-prd-fin"><span class="t-hide">隐藏</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="sp-md-heading">#### 6. 验收标准（自动联动）</div>
+            <p class="sp-md-ac" id="demo-prd-ac">
+              1. 当前状态「草稿填写」下，「区域经理」编辑「申报返利总额」（必填）时须校验大于 0 元；留空点击提交内联阻断。
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Sticky Scroll-Choreographed Workflow Showcase -->
+  <section class="workflow-section" id="workflow">
+    <div class="shell">
+      <div class="section-intro reveal" data-reveal>
+        <span class="sec-index" lang="en">03 / SCROLL THROUGH THE WORKFLOW</span>
+        <h2>从一句话需求到交付研发，4 步不返工。</h2>
+      </div>
+
+      <div class="workflow-grid">
+        <div class="workflow-steps" id="workflow-steps">
+          <article class="wf-step active" data-wf="0">
+            <div class="wf-num" lang="en">STEP 01</div>
+            <h3>先定业务契约，再画第一像素</h3>
+            <p>用 <code lang="en">pm-proto</code> 技能把零散需求拆成角色、页面状态机、字段校验、权限矩阵和 7 章成品 PRD 结构，写入 <code lang="en">project.json</code>。需求口径不明确的地方自动记入待确认问题，不替产品经理脑补多余按钮。</p>
+            <div class="wf-cmd" lang="en">pm-proto apply-spec dealer-rebate-recon spec.json</div>
+          </article>
+
+          <article class="wf-step" data-wf="1">
+            <div class="wf-num" lang="en">STEP 02</div>
+            <h3>多页平铺画板，点选盒模型与表格行列</h3>
+            <p>所有页面同屏平铺在可双指捏合缩放的大画板上。点卡片选大盒，点按钮选小元素，点表头直接框住整列，点单元格一键切「整行 / 整列 / 整表」。在上方悬浮磨砂条里写一句修改要求，点图钉连续汇总。</p>
+            <div class="wf-cmd" lang="en">Pin #1 第 5 列「返利类型」→ 去掉这一整列</div>
+          </article>
+
+          <article class="wf-step" data-wf="2">
+            <div class="wf-num" lang="en">STEP 03</div>
+            <h3>打包批注丢给 AI，按五级边界精准落盘</h3>
+            <p>点一下「复制给 AI」，所有跨页批注自动打包为结构化指令。AI 必须先 <code lang="en">inspect</code> 核对当前区块，同一区块的多条批注合并为一次 <code lang="en">replace-block</code> 经 <code lang="en">parse5</code> 门禁写回，改前自动留成对快照，随时 <code lang="en">⌘Z</code> 撤回。</p>
+            <div class="wf-cmd" lang="en">pm-proto replace-block dealer-rebate-recon page-create block-detail block.html</div>
+          </article>
+
+          <article class="wf-step" data-wf="3">
+            <div class="wf-num" lang="en">STEP 04</div>
+            <h3>一键导出，研发断网双击就能看全套</h3>
+            <p>点右上角「导出交付包」，立即生成单个离线 <code lang="en">index.html</code> 和正式 <code lang="en">PRD.md</code>。研发双击 HTML 就能在「画板总览 / 交互试跑 / 同源 PRD」三视图间自由切换，无需起服务、无需联网。</p>
+            <div class="wf-cmd" lang="en">pm-proto export dealer-rebate-recon ./delivery/</div>
+          </article>
+        </div>
+
+        <!-- Sticky Right Blueprint Stage that morphs on scroll -->
+        <div class="workflow-visual-col">
+          <div class="workflow-stage" id="workflow-stage" aria-live="polite">
+            <div class="ws-topbar">
+              <span class="ws-step-label" id="ws-step-label" lang="en">01 / CONTRACT FIRST</span>
+              <div class="ws-dots" aria-hidden="true">
+                <span class="ws-dot active" data-wdot="0"></span>
+                <span class="ws-dot" data-wdot="1"></span>
+                <span class="ws-dot" data-wdot="2"></span>
+                <span class="ws-dot" data-wdot="3"></span>
+              </div>
+            </div>
+
+            <div class="ws-viewport">
+              <!-- Visual 0: Contract JSON + 7-Chapter PRD Skeleton -->
+              <div class="ws-scene active" data-scene="0">
+                <div class="code-frame">
+                  <div class="cf-head"><span lang="en">project.json</span><span>唯一真相源</span></div>
+                  <pre class="cf-code" lang="en"><code>{
+  "id": "dealer-rebate-recon",
+  "specRevision": 11,
+  "roles": ["区域经理 (rm)", "财务审核 (fin)"],
+  "pages": ["对账工作台", "发起对账单", "财务审批"],
+  "fields": {
+    "amount": {
+      "required": true,
+      "validation": { "type": "range", "min": 0.01 },
+      "roleAccess": { "rm": "editable", "fin": "hidden" }
+    }
+  },
+  "prd": {
+    "goals": ["统一 DMS 口径", "审后整单锁定"],
+    "businessFlows": ["发起 → 审批 → 锁定 / 驳回"],
+    "acceptanceCriteria": ["6 条 QA 验收清单"]
+  }
+}</code></pre>
+                </div>
+              </div>
+
+              <!-- Visual 1: Multi-Artboard + Pin Annotations -->
+              <div class="ws-scene" data-scene="1">
+                <div class="ab-trio">
+                  <div class="ab-mini">
+                    <div class="abm-h"><span lang="en">01</span> 对账工作台</div>
+                    <div class="abm-b">
+                      <div class="abm-bar"></div>
+                      <div class="abm-table">
+                        <span></span><span class="abm-col-hi"></span><span></span>
+                      </div>
+                      <em class="abm-pin">1</em>
+                    </div>
+                  </div>
+                  <div class="ab-mini is-focus">
+                    <div class="abm-h"><span lang="en">02</span> 发起对账单</div>
+                    <div class="abm-b">
+                      <div class="abm-bar"></div>
+                      <div class="abm-row-hi"></div>
+                      <div class="abm-bar short"></div>
+                      <em class="abm-pin active">2</em>
+                    </div>
+                  </div>
+                  <div class="ab-mini">
+                    <div class="abm-h"><span lang="en">03</span> 财务审批</div>
+                    <div class="abm-b">
+                      <div class="abm-bar"></div>
+                      <div class="abm-lock">已通过锁定</div>
+                      <em class="abm-pin">3</em>
+                    </div>
+                  </div>
+                </div>
+                <div class="ws-pin-summary">
+                  <span><b>1</b> 表格第 5 列「返利类型」：去掉这一整列</span>
+                  <span><b>2</b> 明细表格第 2 行：新增「查看来源」入口</span>
+                  <span><b>3</b> 审批页锁定态：隐藏驳回按钮</span>
+                </div>
+              </div>
+
+              <!-- Visual 2: Parse5 Surgical Diff & Snapshot Guard -->
+              <div class="ws-scene" data-scene="2">
+                <div class="gate-blueprint">
+                  <div class="gb-block untouched">
+                    <span class="gb-id" lang="en">block-header</span>
+                    <span class="gb-stat">0 字节变动</span>
+                  </div>
+                  <div class="gb-block mutated">
+                    <span class="gb-id" lang="en">block-detail</span>
+                    <span class="gb-stat">精确切片写回 · parse5 校验通过</span>
+                  </div>
+                  <div class="gb-block untouched">
+                    <span class="gb-id" lang="en">block-amount</span>
+                    <span class="gb-stat">0 字节变动</span>
+                  </div>
+                  <div class="gb-snap">
+                    <span class="gb-snap-dot" aria-hidden="true"></span>
+                    <span>已自动保存成对快照（HTML + 规则），按 <kbd lang="en">⌘Z</kbd> 随时撤回</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Visual 3: Offline Delivery Bundle -->
+              <div class="ws-scene" data-scene="3">
+                <div class="bundle-card">
+                  <div class="bc-file">
+                    <span class="bc-ext" lang="en">HTML</span>
+                    <div>
+                      <strong>index.html</strong>
+                      <span>单文件离线原型 · 画板总览 / 交互试跑 / 同源 PRD · 零外链</span>
+                    </div>
+                  </div>
+                  <div class="bc-file">
+                    <span class="bc-ext md" lang="en">MD</span>
+                    <div>
+                      <strong>PRD.md</strong>
+                      <span>7 章成品需求文档 · 背景 / 目标 / 流程 / 逐页规则 / QA 清单</span>
+                    </div>
+                  </div>
+                  <div class="bc-file">
+                    <span class="bc-ext zip" lang="en">ZIP</span>
+                    <div>
+                      <strong>dealer-rebate-recon.zip</strong>
+                      <span>一键打包发给研发、测试或飞书群，断网双击直接打开</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5: Interactive 5-Tier Minimum Blast Radius Matrix -->
+  <section class="guard-section" id="guard">
+    <div class="shell">
+      <div class="section-intro reveal" data-reveal>
+        <span class="sec-index" lang="en">04 / FIVE-TIER BLAST RADIUS</span>
+        <h2>五级最小影响面边界，从底层根治「改 A 崩 B」。</h2>
+        <p class="sec-desc">点击任意级别，查看工作台强制约束 AI 的精确写回动作与字节保护范围。</p>
+      </div>
+
+      <div class="tier-tabs reveal" data-reveal style="--delay: 70ms" role="tablist" aria-label="五级修改边界">
+        <button type="button" class="tier-btn active" data-tier="L1" aria-selected="true"><b lang="en">L1</b><span>改规则</span></button>
+        <button type="button" class="tier-btn" data-tier="L2" aria-selected="false"><b lang="en">L2</b><span>改单块</span></button>
+        <button type="button" class="tier-btn" data-tier="L3" aria-selected="false"><b lang="en">L3</b><span>删模块</span></button>
+        <button type="button" class="tier-btn" data-tier="L4" aria-selected="false"><b lang="en">L4</b><span>单页重排</span></button>
+        <button type="button" class="tier-btn" data-tier="L5" aria-selected="false"><b lang="en">L5</b><span>新建重构</span></button>
+      </div>
+
+      <div class="tier-detail reveal" data-reveal style="--delay: 130ms" id="tier-detail">
+        <div class="td-left">
+          <div class="td-badge" id="td-badge" lang="en">LEVEL 1 · ZERO HTML TOUCH</div>
+          <h3 id="td-title">改必填、格式校验、报错文案或角色权限</h3>
+          <p id="td-desc">严禁碰页面 HTML 文件。只更新 project.json 里的对应规则节点，所有关联页面的交互校验、离线原型与实时 PRD 瞬间同步。</p>
+          <div class="td-cli" id="td-cli" lang="en">pm-proto update-field dealer-rebate-recon amount '{"required":true}'</div>
+        </div>
+        <div class="td-right">
+          <div class="td-meter-row">
+            <span>HTML 变动范围</span>
+            <strong id="td-html-scope">0 字节（完全不动）</strong>
+          </div>
+          <div class="td-meter-row">
+            <span>PRD 同步方式</span>
+            <strong id="td-prd-sync">自动实时重编译</strong>
+          </div>
+          <div class="td-meter-row">
+            <span>门禁与回滚</span>
+            <strong id="td-guard">Schema 强校验 + 自动成对快照</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 6: Multi-Agent Open Architecture (Not Reinventing an Agent!) -->
+  <section class="agents-section" id="agents">
+    <div class="shell">
+      <div class="section-intro reveal" data-reveal>
+        <span class="sec-index" lang="en">05 / ZERO AGENT LOCK-IN</span>
+        <h2>不重复造 Agent，谁顺手就接谁，还能双模型接力。</h2>
+        <p class="sec-desc">工作台专注做好「业务契约 + 画板批注 + 门禁 + 同源 PRD」，外面的 AI 客户端越强，你的工作台就越强。</p>
+      </div>
+
+      <div class="arch-blueprint reveal" data-reveal style="--delay: 90ms">
+        <div class="arch-col">
+          <div class="arch-col-label">任意 AI 客户端（可随时切换或分工）</div>
+          <div class="agent-chips">
+            <div class="agent-chip">
+              <strong lang="en">Codex CLI</strong>
+              <span>擅长逻辑架构、写规格与 7 章 PRD</span>
+            </div>
+            <div class="agent-chip">
+              <strong lang="en">Gemini / Antigravity</strong>
+              <span>擅长页面视觉布局与批量改块</span>
+            </div>
+            <div class="agent-chip">
+              <strong lang="en">WorkBuddy</strong>
+              <span>企业内日常办公直连本地技能</span>
+            </div>
+            <div class="agent-chip">
+              <strong lang="en">Claude Code</strong>
+              <span>严谨复杂表单与边界规则盲审</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="arch-arrow" aria-hidden="true">
+          <span lang="en">SKILL + CLI</span>
+          <svg width="28" height="16" viewBox="0 0 28 16" fill="none"><path d="M1 8h24m0 0-5.5-5.5M25 8l-5.5 5.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+
+        <div class="arch-core">
+          <div class="arch-core-tag" lang="en">LOCAL ENGINE</div>
+          <strong>pm-proto 契约与门禁内核</strong>
+          <ul>
+            <li><code lang="en">parse5</code> HTML5 真实 DOM 门禁</li>
+            <li><code lang="en">project.json</code> 规则与 PRD 单一真相源</li>
+            <li>成对快照与 <code lang="en">⌘Z</code> 多步撤销</li>
+            <li><code lang="en">127.0.0.1:4317</code> 本地实时画板</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 7: Final CTA — Mac 1-Click Auto Install + AI Handover -->
+  <section class="install-section" id="install">
+    <div class="shell install-box reveal" data-reveal>
+      <div class="install-left">
+        <span class="sec-index" lang="en">06 / GET STARTED ON MAC</span>
+        <h2>发给同事一个文件夹，10 秒装成独立 Mac 应用。</h2>
+        <p>不需要手动装 Node.js 22+，不需要 <code lang="en">npm install</code>，以后也不用开终端记网址。脚本会自动配好便携运行环境、注册全局 <code lang="en">pm-proto</code> 技能、开启后台常驻，并在应用程序里生成带图标的独立桌面窗口。</p>
+
+        <div class="install-modes" role="tablist" aria-label="安装方式切换">
+          <button type="button" class="im-btn active" data-im="ai" aria-selected="true">丢给任意 AI 帮装（最省事）</button>
+          <button type="button" class="im-btn" data-im="cmd" aria-selected="false">终端 / 双击运行</button>
+        </div>
+
+        <div class="install-snippet">
+          <pre id="install-code">请帮我安装并启动这个文件夹里的 PM 原型工作台：运行里面的 bash 启动工作台.command，确认安装完成后告诉我怎么打开。</pre>
+          <button type="button" class="copy-btn" id="copy-install-btn">复制指令</button>
+        </div>
+      </div>
+
+      <div class="install-right">
+        <div class="mac-app-card">
+          <div class="mac-app-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="2" width="12" height="4.5" rx="1.2" fill="#ffffff"/>
+              <rect x="2" y="8.5" width="5.2" height="5.5" rx="1.2" fill="#ffffff" opacity=".88"/>
+              <rect x="8.8" y="8.5" width="5.2" height="5.5" rx="1.2" fill="#ffffff" opacity=".56"/>
+            </svg>
+          </div>
+          <div class="mac-app-meta">
+            <strong>PM原型工作台.app</strong>
+            <span lang="en">~/Applications · LaunchAgent 开机常驻</span>
+          </div>
+          <div class="mac-app-shortcut">
+            <kbd lang="en">⌘</kbd><kbd>空格</kbd>
+            <span>搜「PM原型工作台」直开无地址栏窗口</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <div class="footer-brand">
+      <strong>PM 原型工作台</strong>
+      <span lang="en">pm-proto v0.2 · Local-First Prototype & Synced PRD Workbench</span>
+    </div>
+    <div class="footer-notes">
+      <span>纯原生 Node.js 22+ · 零第三方运行时依赖 · 离线单文件交付</span>
+    </div>
+  </div>
+</footer>
+
+<script src="./main.js"></script>
+</body>
+</html>
