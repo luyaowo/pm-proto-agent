@@ -79,7 +79,7 @@
     miniPrompt.textContent = `改「${currentPickLabel}」…`;
     miniScopeBar.hidden = false;
     setScopeActive('col', `第 ${colIndex + 1} 列（整列）`);
-    specimenStatus.textContent = `已选中整列：第 ${colIndex + 1} 列「${colName}」`;
+    specimenStatus.textContent = `已定位整列：第 ${colIndex + 1} 列「${colName}」`;
   }
 
   function setScopeActive(scope, colText) {
@@ -142,7 +142,7 @@
       miniPrompt.textContent = `改「${currentPickLabel}」…`;
       miniScopeBar.hidden = false;
       setScopeActive('td', `第 ${activeColIdx + 1} 列`);
-      specimenStatus.textContent = '已点选单元格，可在上方切换整行 / 整列 / 整表';
+      specimenStatus.textContent = '已选定单元格，可在上方工具栏切换行、列或整表粒度';
       return;
     }
 
@@ -153,7 +153,7 @@
       miniScopeBar.hidden = true;
       currentPickLabel = '字段「申报返利总额」(amount)';
       miniPrompt.textContent = `改「${currentPickLabel}」…`;
-      specimenStatus.textContent = '已选中字段，显示内边距（16px）';
+      specimenStatus.textContent = '已选定字段控件，显示盒模型内边距（16px）';
       return;
     }
 
@@ -164,7 +164,7 @@
       miniScopeBar.hidden = true;
       currentPickLabel = '动作按钮「提交财务审批」(submit)';
       miniPrompt.textContent = `改「${currentPickLabel}」…`;
-      specimenStatus.textContent = '已选中动作按钮「提交财务审批」';
+      specimenStatus.textContent = '已选定动作控件「提交财务审批」';
     }
   });
 
@@ -175,7 +175,7 @@
     e.stopPropagation();
     pinCount += 1;
     if (specimenCounter) specimenCounter.innerHTML = `待发批注 <b lang="en">${pinCount}</b>`;
-    specimenStatus.textContent = `已记录第 ${pinCount} 条批注：${currentPickLabel}`;
+    specimenStatus.textContent = `已登记第 ${pinCount} 条批注：${currentPickLabel}`;
   });
 
   /* ---------- 3. Live Single-Source Sync Console ---------- */
@@ -274,11 +274,11 @@
     const roleName = role === 'rm' ? '区域经理' : '财务审核';
     const accessCn = access === 'editable' ? '可编辑' : (access === 'readonly' ? '只读' : '隐藏');
     if (locked) {
-      prdAc.textContent = `1. 单据进入「已通过锁定」后，锁定优先于角色权限：「区域经理」和「财务审核」都不能再编辑字段或提交审批。`;
+      prdAc.textContent = `1. 单据置为「已通过锁定」后，锁定态优先于角色权限：「区域经理」与「财务审核」均降级为只读且不可执行写操作。`;
     } else if (access === 'hidden') {
-      prdAc.textContent = `1. 「${roleName}」对「申报返利总额」权限为隐藏，页面不显示这个字段，提交时也会跳过校验。`;
+      prdAc.textContent = `1. 「${roleName}」对「申报返利总额」权限配置为隐藏，界面不渲染该控件，提交校验阶段同步豁免不可见字段。`;
     } else {
-      prdAc.textContent = `1. 「草稿填写」状态下，「${roleName}」对「申报返利总额」权限为${accessCn}（${syncState.required ? '必填' : '选填'}）；${syncState.required ? '留空或金额 ≤ 0 时提交会在输入框下方拦截提示。' : '允许留空提交，填写时须满足数值范围。'}`;
+      prdAc.textContent = `1. 在「草稿填写」状态下，「${roleName}」对「申报返利总额」权限为${accessCn}（${syncState.required ? '必填' : '选填'}）；${syncState.required ? '留空或金额 ≤ 0 时提交将在原位给出校验拦截提示。' : '允许留空提交；若填写则须满足合法数值区间。'}`;
     }
   }
 
@@ -349,10 +349,10 @@
   const wsDots = [...document.querySelectorAll('.ws-dot')];
   const wsLabel = $('ws-step-label');
   const WF_LABELS = [
-    '01 / 先定规则',
-    '02 / 画板批注',
-    '03 / 分块写回',
-    '04 / 离线导出'
+    '01 / 规格建模',
+    '02 / 画板标注',
+    '03 / 受控写回',
+    '04 / 离线归档'
   ];
   let activeWf = 0;
 
@@ -397,49 +397,49 @@
   /* ---------- 5. Interactive 5-Tier Blast Radius Matrix ---------- */
   const TIERS = {
     L1: {
-      badge: 'L1 · 只改配置',
-      title: '改必填、格式校验、提示文案或角色权限',
-      desc: '不碰页面 HTML，只更新 project.json 里对应的规则，关联页面的交互校验和 PRD 会一起更新。',
+      badge: 'L1 · 规格层变更',
+      title: '修订必填约束、格式校验、提示文案或角色权限',
+      desc: '不修改任何页面 HTML 源码，仅更新 project.json 中对应字段或动作节点；关联页面的交互行为与需求文档随之同步派生。',
       cli: `pm-proto update-field dealer-rebate-recon amount '{"required":true}'`,
-      htmlScope: '0 字节（不改 HTML）',
-      prdSync: '自动更新',
-      guard: '格式校验 + 改前快照'
+      htmlScope: '0 字节（HTML 源码只读）',
+      prdSync: '由规格文件自动派生',
+      guard: 'Schema 校验 + 变更前成对快照'
     },
     L2: {
-      badge: 'L2 · 只改单个区块',
-      title: '调区块文案、改表头列、增减字段或改布局',
-      desc: '先查看目标区块现状，把同一区块的多条批注合并成一次 replace-block。后端按起止位置只替换这一块，其他区块保持原样。',
+      badge: 'L2 · 区块级切片替换',
+      title: '调整局部文案、表头列结构、字段排布或网格布局',
+      desc: '先通过 inspect 核验目标区块当前内容，将同一区块的多条批注合并为单次 replace-block。服务端按源码偏移执行局部切片替换，其余区块字节保持原样。',
       cli: 'pm-proto replace-block dealer-rebate-recon page-create block-detail /tmp/block.html',
-      htmlScope: '仅当前 data-block 内部',
-      prdSync: '配合 apply-prd 更新本页说明',
-      guard: 'parse5 结构校验 + 版本冲突检查'
+      htmlScope: '限定于目标 data-block 区间',
+      prdSync: '经 apply-prd 同步更新本页模块说明',
+      guard: 'parse5 DOM 校验 + 规则版本冲突检测'
     },
     L3: {
-      badge: 'L3 · 删除指定模块',
-      title: '删掉多余模块，顺手清理用不到的规则',
-      desc: '按起止位置删掉目标区块，默认清掉只在该区块里用到的字段和动作（跨页共用的会自动保留），并防止误删最后一个区块或弄坏弹窗。',
+      badge: 'L3 · 无损移除区块',
+      title: '删除冗余界面模块并自动清理孤立规则',
+      desc: '按标注边界精确移除目标区块源码，默认清理仅在该区块内引用的孤立字段与动作（跨页共享项予以保留），同时阻止删除页面末位区块或破坏弹窗引用关系。',
       cli: 'pm-proto remove-block dealer-rebate-recon page-create block-extra',
-      htmlScope: '只删除目标区块代码',
-      prdSync: '移除孤立字段，保留跨页字段',
-      guard: '改前留快照，按 ⌘Z 可连区块带规则一起恢复'
+      htmlScope: '仅移除目标区块起止区间',
+      prdSync: '自动剔除孤立字段条目并保留共享字段',
+      guard: '成对快照备份，⌘Z 可同步还原区块与规则'
     },
     L4: {
-      badge: 'L4 · 调整单页结构',
-      title: '在页面里新增区块或调整区块顺序',
-      desc: '先保留未改动区块的原始 HTML，再按新顺序组装整页，通过 apply-page 检查后写回，避免没动到的区块被顺手改写。',
+      badge: 'L4 · 页面级编排',
+      title: '在既有页面中新增顶层区块或调整模块顺序',
+      desc: '先读取并原样保留未涉及区块的原始 HTML 片段，按新布局组装后经 apply-page 统一校验写回，防止未改动区块发生非预期改写。',
       cli: 'pm-proto apply-page dealer-rebate-recon page-create /tmp/page-create.html',
-      htmlScope: '仅当前页面',
-      prdSync: '自动更新页面跳转与弹窗关系',
-      guard: '拦截未声明字段、外链脚本和标签错位'
+      htmlScope: '限定于当前单页文件',
+      prdSync: '自动重新提取页面跳转与弹窗映射',
+      guard: '拦截未声明绑定、外部资源与 DOM 结构异常'
     },
     L5: {
-      badge: 'L5 · 从零建项目或加新页',
-      title: '新建项目、加新页面，或调整角色与状态',
-      desc: '先用 apply-spec 定好角色、状态、字段权限和 PRD 结构，再逐页生成通过校验的 HTML。也可以让一个模型整理规格，另一个模型写页面。',
+      badge: 'L5 · 架构初始化与扩页',
+      title: '新建项目、新增独立页面或重构角色状态机',
+      desc: '先经 apply-spec 确立角色、状态流转、字段权限与七章 PRD 骨架，再逐页生成合规 HTML。支持规格设计与界面实现由不同模型分工完成。',
       cli: 'pm-proto create my-app "审批台" desktop @req.txt && pm-proto apply-spec my-app spec.json',
-      htmlScope: '新增页面文件',
-      prdSync: '生成完整 7 章 PRD 与验收清单',
-      guard: '每步写回前自动备份快照'
+      htmlScope: '生成新增页面文件',
+      prdSync: '输出完整七章需求文档与验收条件',
+      guard: '每次写回自动留存快照，支持版本追溯'
     }
   };
 

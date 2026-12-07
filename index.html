@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PM 工作台 · 原型与 PRD 同步的本地工作台</title>
-<meta name="description" content="本地运行的原型与文档工作台。在画板上直接点选批注，改规则时页面和 PRD 一起更新，按修改范围分级写回，导出单个 HTML 就能离线评审。">
+<title>PM 工作台 · 原型与需求文档同源的本地工作环境</title>
+<meta name="description" content="面向产品设计的本地原型与需求文档协同系统。以统一规格文件管理页面原型、字段校验与角色权限，通过 HTML5 结构解析约束局部修改范围，支持单文件离线评审与归档。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2032%2032%27%3E%3Crect%20width=%2732%27%20height=%2732%27%20rx=%278%27%20fill=%27%233072f6%27/%3E%3Crect%20x=%277%27%20y=%277%27%20width=%2718%27%20height=%277%27%20rx=%272%27%20fill=%27white%27/%3E%3Crect%20x=%277%27%20y=%2717%27%20width=%278%27%20height=%278%27%20rx=%272%27%20fill=%27white%27%20opacity=%27.86%27/%3E%3Crect%20x=%2717%27%20y=%2717%27%20width=%278%27%20height=%278%27%20rx=%272%27%20fill=%27white%27%20opacity=%27.56%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="./style.css">
 </head>
@@ -27,12 +27,12 @@
     </a>
 
     <nav class="header-nav" aria-label="主导航">
-      <a href="#sync-demo">联动演示</a>
-      <a href="#workflow">使用流程</a>
-      <a href="#guard">修改分级</a>
-      <a href="#agents">AI 接入</a>
+      <a href="#sync-demo">规则联动</a>
+      <a href="#workflow">工作流程</a>
+      <a href="#guard">变更分级</a>
+      <a href="#agents">系统架构</a>
       <a href="https://github.com/luyaowo/pm-proto-agent" target="_blank" rel="noopener noreferrer" lang="en">GitHub</a>
-      <a href="#install" class="nav-install">Mac 安装</a>
+      <a href="#install" class="nav-install">本地部署</a>
     </nav>
   </div>
 </header>
@@ -45,40 +45,40 @@
       <div class="hero-copy">
         <div class="eyebrow-row reveal" data-reveal style="--delay: 0ms">
           <span class="status-dot" aria-hidden="true"></span>
-          <span class="mono-meta">本地运行 · 无需安装依赖 · 支持 macOS</span>
+          <span class="mono-meta">本地优先 · 零第三方运行时依赖 · HTML5 结构校验</span>
         </div>
 
         <h1 class="hero-title reveal" data-reveal style="--delay: 70ms">
-          原型改完，<br>PRD 已经写好了。
+          页面原型变更后，<br>需求文档随之同步。
         </h1>
 
         <p class="hero-lead reveal" data-reveal style="--delay: 140ms">
-          本地运行的原型与文档工作台。页面原型、字段规则和 PRD 共用同一份 <code lang="en">project.json</code>：在画板上直接点选批注，改动只落到对应区块，导出单个 HTML 文件就能发给团队离线评审。
+          面向产品设计与需求工程的本地工作台。系统将界面原型、字段约束、角色权限及七章需求文档统一映射至同一份 <code lang="en">project.json</code> 规格文件：支持画板级元素标注、按粒度受限的 HTML 局部写回，以及零外链单文件离线交付。
         </p>
 
         <div class="hero-actions reveal" data-reveal style="--delay: 210ms">
           <a class="btn-primary" href="#install">
-            <span>在 Mac 上安装</span>
+            <span>获取 macOS 部署方式</span>
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8h9m0 0L8.8 4.3M12.5 8l-3.7 3.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
-          <a class="btn-ghost" href="#sync-demo">先试下联动效果</a>
+          <a class="btn-ghost" href="#sync-demo">查看规则联动示例</a>
         </div>
 
         <dl class="hero-specs reveal" data-reveal style="--delay: 280ms">
           <div>
-            <dt>共用配置</dt>
+            <dt>统一规格文件</dt>
             <dd lang="en">project.json</dd>
           </div>
           <div>
-            <dt>运行环境</dt>
-            <dd>仅需 Node.js 22+</dd>
+            <dt>运行依赖</dt>
+            <dd>Node.js 22+（零外部包）</dd>
           </div>
           <div>
-            <dt>自动化测试</dt>
-            <dd>61 项通过</dd>
+            <dt>验证测试集</dt>
+            <dd>61 项自动化用例</dd>
           </div>
           <div>
-            <dt>导出文件</dt>
+            <dt>交付产物</dt>
             <dd>index.html + PRD.md</dd>
           </div>
         </dl>
@@ -177,7 +177,7 @@
           </div>
 
           <div class="specimen-foot-tip">
-            <span id="specimen-status">点击表头、单元格或按钮，试试直接点选和选中整列</span>
+            <span id="specimen-status">点击表头、单元格或表单控件，查看选区模型与表格整列定位</span>
             <span class="specimen-pin-counter" id="specimen-pin-counter">待发批注 <b lang="en">1</b></span>
           </div>
         </div>
@@ -185,13 +185,13 @@
         <!-- Specimen View 2: Live Synced 7-Chapter PRD Preview -->
         <div class="specimen-prd" id="sp-prd-view" hidden>
           <div class="sp-prd-head">
-            <span class="sp-prd-pill">实时 PRD</span>
+            <span class="sp-prd-pill">同步 PRD 视图</span>
             <span lang="en">v11 · dealer-rebate-recon</span>
           </div>
           <div class="sp-prd-doc">
             <div class="sp-prd-h">5.2 发起对账单（page-create · 桌面端 1440px）</div>
-            <p class="sp-prd-p">页面用途：区域经理按结算周期创建或修改经销商返利对账单，核对 DMS 返利明细并填报申报金额后提交财务审批。</p>
-            <div class="sp-prd-sub">本页字段规则与角色权限</div>
+            <p class="sp-prd-p">页面定义：区域经理按结算周期创建或修订经销商返利对账单，核验 DMS 明细并填报申报总额后提交财务复核。</p>
+            <div class="sp-prd-sub">页面字段约束与权限矩阵</div>
             <table class="sp-prd-table">
               <thead>
                 <tr><th>字段</th><th>必填</th><th>校验口径</th><th>区域经理</th><th>财务审核</th></tr>
@@ -212,51 +212,51 @@
   <section class="contrast-band">
     <div class="shell">
       <div class="section-intro reveal" data-reveal>
-        <span class="sec-index">01 / 解决什么问题</span>
-        <h2>让 AI 出一版页面很快，耗时间的是后面反复改稿和同步文档。</h2>
+        <span class="sec-index">01 / 问题背景</span>
+        <h2>生成首版界面已非瓶颈，迭代过程中的结构退化与文档漂移才是主要成本。</h2>
       </div>
 
       <div class="contrast-grid reveal" data-reveal style="--delay: 90ms">
         <div class="contrast-col old-way">
-          <div class="col-kicker">直接让 AI 改代码</div>
+          <div class="col-kicker">无约束的自由生成模式</div>
           <ul class="contrast-list">
             <li>
-              <strong>改一处，坏一片</strong>
-              <span>想改表格里的一列，AI 顺手重写了整页代码，之前调好的弹窗和表单校验全没了。</span>
+              <strong>局部修改引发非预期回归</strong>
+              <span>调整表格单列或局部表单时，模型常重新输出整页 HTML，导致既有弹窗逻辑与校验规则丢失。</span>
             </li>
             <li>
-              <strong>原型和文档各改各的</strong>
-              <span>评审会上把「申报金额」改成必填、财务改成只读，散会后还得去文档里逐行改一遍。</span>
+              <strong>原型表现与需求文档分离</strong>
+              <span>评审阶段调整字段必填性或角色可见性后，原型与外部文档无法自动对齐，仍需人工逐项核对修订。</span>
             </li>
             <li>
-              <strong>改细节全靠打字描述位置</strong>
-              <span>「把第二个卡片表格第四列的表头改一下」来回说几轮，还是经常改错地方。</span>
+              <strong>自然语言定位存在歧义</strong>
+              <span>依赖文字描述页面区块与表格行列坐标，在多轮迭代中容易出现定位偏差。</span>
             </li>
             <li>
-              <strong>发给研发和业务方打不开</strong>
-              <span>要起本地服务，或者依赖外网资源，内网电脑直接双击文件打开是一片空白。</span>
+              <strong>交付环境存在运行门槛</strong>
+              <span>评审产物若依赖本地开发服务器或外部静态资源，在离线或受限内网环境中无法直接打开。</span>
             </li>
           </ul>
         </div>
 
         <div class="contrast-col new-way">
-          <div class="col-kicker">用 PM 工作台</div>
+          <div class="col-kicker">基于统一规格的受控机制</div>
           <ul class="contrast-list">
             <li>
-              <strong>按区块校验和写回</strong>
-              <span>内置 <code lang="en">parse5</code> HTML5 解析校验。改规则不动页面代码，改单个区块只替换对应片段，其余代码原样保留。</span>
+              <strong>HTML5 语法树校验与局部切片写回</strong>
+              <span>内置 <code lang="en">parse5</code> 解析器校验候选结构。规则变更不触及 HTML；区块修改仅替换对应源码区间，非目标字节保持不变。</span>
             </li>
             <li>
-              <strong>原型和 PRD 共用数据</strong>
-              <span>需求背景、业务流程、逐页字段权限和验收清单由同一份配置生成，改一次规则，页面和文档一起更新。</span>
+              <strong>单一规格驱动原型与文档生成</strong>
+              <span>需求背景、业务流程、逐页字段权限及验收条目均由同一份配置派生，规则修订后界面与文档保持一致。</span>
             </li>
             <li>
-              <strong>在画板上直接点选批注</strong>
-              <span>可以直接点元素、卡片，或一键选中表格整行整列，写完意见汇总在一起交给 AI。</span>
+              <strong>可视化画板点选与表格粒度定位</strong>
+              <span>支持按盒模型选取容器与子元素，并提供单元格、整行、整列及整表四级选区，统一汇总为结构化修改指令。</span>
             </li>
             <li>
-              <strong>导出单文件离线查看</strong>
-              <span>导出单个 <code lang="en">index.html</code>（含画板总览、交互试跑和 PRD）与 <code lang="en">PRD.md</code>，不联网双击就能看。</span>
+              <strong>自包含单文件离线交付</strong>
+              <span>导出零外链的单文件 <code lang="en">index.html</code>（集成画板总览、交互演示与同步 PRD）及 <code lang="en">PRD.md</code>，双击即可本地查阅。</span>
             </li>
           </ul>
         </div>
@@ -268,17 +268,17 @@
   <section class="sync-section" id="sync-demo">
     <div class="shell">
       <div class="section-intro reveal" data-reveal>
-        <span class="sec-index">02 / 规则联动</span>
-        <h2>改一次规则，原型、文档和配置一起变。</h2>
-        <p class="sec-desc">直接在下面切角色、改必填或切到锁定状态，看看中间的表单和右边的 PRD 怎么跟着变。</p>
+        <span class="sec-index">02 / 规则与文档联动</span>
+        <h2>修改单一规则节点，原型行为、文档表格与验收条目同步更新。</h2>
+        <p class="sec-desc">可在下方交互面板中切换预览角色、调整必填约束或置为锁定状态，观察中间页面行为与右侧文档的联动变化。</p>
       </div>
 
       <div class="sync-console reveal" data-reveal style="--delay: 80ms">
         <!-- Left Control Panel (Real Workbench Rule Style) -->
         <div class="sync-panel sync-controls">
           <div class="panel-head">
-            <span class="panel-title">规则面板</span>
-            <span class="panel-meta">实时写入 <code lang="en">project.json</code></span>
+            <span class="panel-title">规则配置</span>
+            <span class="panel-meta">写入 <code lang="en">project.json</code></span>
           </div>
 
           <div class="ctrl-group">
@@ -315,14 +315,14 @@
           </div>
 
           <div class="ctrl-footnote">
-            生效顺序：<strong>页面锁定 &gt; 角色权限 &gt; 必填校验</strong>。单据锁定后，即使角色原本可编辑，也会变为只读并禁止提交。
+            约束优先级序关系：<strong>页面锁定 &gt; 角色权限 &gt; 字段必填校验</strong>。处于锁定态时，即使用户角色具备编辑权限，系统仍强制降级为只读并拦截写操作。
           </div>
         </div>
 
         <!-- Middle: Live Prototype Form Preview -->
         <div class="sync-panel sync-proto" id="sync-proto-panel">
           <div class="panel-head">
-            <span class="panel-title">页面预览</span>
+            <span class="panel-title">交互原型预览</span>
             <span class="panel-badge" id="demo-state-badge">草稿填写</span>
           </div>
 
@@ -344,19 +344,19 @@
               <button type="button" class="sp-act-primary" id="demo-submit-btn">提交财务审批</button>
               <button type="button" class="sp-act-secondary" id="demo-approve-btn" hidden>通过并锁定</button>
             </div>
-            <div class="sp-runtime-toast" id="demo-runtime-toast" aria-live="polite">点击下方按钮，试试表单校验和锁定拦截</div>
+            <div class="sp-runtime-toast" id="demo-runtime-toast" aria-live="polite">点击下方动作按钮，验证当前规则下的表单校验与状态拦截</div>
           </div>
         </div>
 
         <!-- Right: Live Synced PRD Row + Spec Diff -->
         <div class="sync-panel sync-prd-out" id="sync-prd-panel">
           <div class="panel-head">
-            <span class="panel-title">PRD 文档</span>
+            <span class="panel-title">同步 PRD 文档</span>
             <span class="panel-meta" id="demo-rev" lang="en">specRevision: v11</span>
           </div>
 
           <div class="sp-md-box">
-            <div class="sp-md-heading">#### 5.2 发起对账单 · 字段规则</div>
+            <div class="sp-md-heading">#### 5.2 发起对账单 · 字段与权限规范</div>
             <div class="sp-md-table-wrap">
               <table class="sp-md-table">
                 <thead>
@@ -373,9 +373,9 @@
               </table>
             </div>
 
-            <div class="sp-md-heading">#### 6. 验收标准</div>
+            <div class="sp-md-heading">#### 6. 验收条件</div>
             <p class="sp-md-ac" id="demo-prd-ac">
-              1. 「草稿填写」状态下，「区域经理」编辑「申报返利总额」（必填）时须大于 0 元；留空提交会在输入框下方拦截提示。
+              1. 在「草稿填写」状态下，「区域经理」编辑必填字段「申报返利总额」时须满足数值大于 0；若留空提交，表单将在原位给出校验拦截提示。
             </p>
           </div>
         </div>
@@ -387,37 +387,37 @@
   <section class="workflow-section" id="workflow">
     <div class="shell">
       <div class="section-intro reveal" data-reveal>
-        <span class="sec-index">03 / 使用流程</span>
-        <h2>从梳理需求到发给研发，四步走完。</h2>
+        <span class="sec-index">03 / 系统工作流</span>
+        <h2>从需求结构化建模到离线归档，分为四个受控阶段。</h2>
       </div>
 
       <div class="workflow-grid">
         <div class="workflow-steps" id="workflow-steps">
           <article class="wf-step active" data-wf="0">
             <div class="wf-num" lang="en">STEP 01</div>
-            <h3>先把角色、字段和页面定下来</h3>
-            <p>用 <code lang="en">pm-proto</code> 技能把零散需求整理成角色、页面状态、字段校验、权限表和 PRD 结构，写进 <code lang="en">project.json</code>。口径还没敲定的地方记到待确认列表，不替你擅自补按钮。</p>
+            <h3>先确立业务规格，再生成界面视图</h3>
+            <p>借助 <code lang="en">pm-proto</code> 协议将原始需求归纳为角色定义、页面状态机、字段约束、权限矩阵及七章 PRD 骨架，持久化至 <code lang="en">project.json</code>。尚未明确的口径自动记入待确认列表，避免模型自行臆测交互入口。</p>
             <div class="wf-cmd" lang="en">pm-proto apply-spec dealer-rebate-recon spec.json</div>
           </article>
 
           <article class="wf-step" data-wf="1">
             <div class="wf-num" lang="en">STEP 02</div>
-            <h3>多页平铺看全貌，直接在画板上记修改</h3>
-            <p>所有页面平铺在画板上，支持双指捏合缩放。点卡片、点按钮、点表头选整列，或者切到整行和整表，在上方浮条里写一句修改意见就行。</p>
+            <h3>多画板并行检视与细粒度批注</h3>
+            <p>全部页面平铺呈现于可缩放画板之上，支持双指缩放与单页聚焦。可直接点选容器与独立控件，或在表格内切换单元格、整行、整列与整表选区，通过悬浮批注栏连续登记修改意见。</p>
             <div class="wf-cmd" lang="en">Pin #1 第 5 列「返利类型」→ 去掉这一整列</div>
           </article>
 
           <article class="wf-step" data-wf="2">
             <div class="wf-num" lang="en">STEP 03</div>
-            <h3>把批注打包发给 AI，按区块检查后写回</h3>
-            <p>点「复制给 AI」把跨页批注整理好发出去。AI 会先 <code lang="en">inspect</code> 核对目标区块，同一区块的多条意见合并成一次 <code lang="en">replace-block</code> 经 <code lang="en">parse5</code> 校验写回；改前自动留快照，随时按 <code lang="en">⌘Z</code> 撤回。</p>
+            <h3>结构化指令交接与语法校验入库</h3>
+            <p>导出跨页批注为标准指令交由外部模型处理。执行前须经 <code lang="en">inspect</code> 核对区块现状，同一区块的多条批注合并为单次 <code lang="en">replace-block</code>，经 <code lang="en">parse5</code> 校验通过后写回，并在每次变更前自动留存成对快照以支持 <code lang="en">⌘Z</code> 回退。</p>
             <div class="wf-cmd" lang="en">pm-proto replace-block dealer-rebate-recon page-create block-detail block.html</div>
           </article>
 
           <article class="wf-step" data-wf="3">
             <div class="wf-num" lang="en">STEP 04</div>
-            <h3>导出交付包，断网双击就能看</h3>
-            <p>点右上角「导出交付包」，生成单个离线 <code lang="en">index.html</code> 和 <code lang="en">PRD.md</code>。研发和业务方双击文件就能切画板、试交互、看 PRD，不用装环境，也不用联网。</p>
+            <h3>自包含产物导出与无依赖评审</h3>
+            <p>执行导出后生成独立的离线 <code lang="en">index.html</code> 与正式 <code lang="en">PRD.md</code>。研发与测试人员双击本地文件即可在画板总览、交互演示及同步 PRD 三种视图间切换，无需部署服务或访问外网。</p>
             <div class="wf-cmd" lang="en">pm-proto export dealer-rebate-recon ./delivery/</div>
           </article>
         </div>
@@ -426,7 +426,7 @@
         <div class="workflow-visual-col">
           <div class="workflow-stage" id="workflow-stage" aria-live="polite">
             <div class="ws-topbar">
-              <span class="ws-step-label" id="ws-step-label">01 / 先定规则</span>
+              <span class="ws-step-label" id="ws-step-label">01 / 规格建模</span>
               <div class="ws-dots" aria-hidden="true">
                 <span class="ws-dot active" data-wdot="0"></span>
                 <span class="ws-dot" data-wdot="1"></span>
@@ -439,7 +439,7 @@
               <!-- Visual 0: Contract JSON + 7-Chapter PRD Skeleton -->
               <div class="ws-scene active" data-scene="0">
                 <div class="code-frame">
-                  <div class="cf-head"><span lang="en">project.json</span><span>共用配置</span></div>
+                  <div class="cf-head"><span lang="en">project.json</span><span>统一规格文件</span></div>
                   <pre class="cf-code" lang="en"><code>{
   "id": "dealer-rebate-recon",
   "specRevision": 11,
@@ -508,7 +508,7 @@
                   </div>
                   <div class="gb-block mutated">
                     <span class="gb-id" lang="en">block-detail</span>
-                    <span class="gb-stat">只更新本区块 · HTML5 校验通过</span>
+                    <span class="gb-stat">局部切片写回 · parse5 结构校验通过</span>
                   </div>
                   <div class="gb-block untouched">
                     <span class="gb-id" lang="en">block-amount</span>
@@ -516,7 +516,7 @@
                   </div>
                   <div class="gb-snap">
                     <span class="gb-snap-dot" aria-hidden="true"></span>
-                    <span>改前已保存页面与规则快照，按 <kbd lang="en">⌘Z</kbd> 可撤回</span>
+                    <span>变更前已留存页面与规格成对快照，支持 <kbd lang="en">⌘Z</kbd> 回退</span>
                   </div>
                 </div>
               </div>
@@ -528,21 +528,21 @@
                     <span class="bc-ext" lang="en">HTML</span>
                     <div>
                       <strong>index.html</strong>
-                      <span>单文件离线原型 · 可看画板、试交互、读 PRD · 无外链</span>
+                      <span>单文件离线原型 · 含画板总览、交互演示与同步 PRD · 零外链</span>
                     </div>
                   </div>
                   <div class="bc-file">
                     <span class="bc-ext md" lang="en">MD</span>
                     <div>
                       <strong>PRD.md</strong>
-                      <span>完整需求文档 · 背景 / 目标 / 流程 / 逐页规则 / 验收清单</span>
+                      <span>七章需求文档 · 背景 / 目标 / 流程 / 逐页规范 / 验收条件</span>
                     </div>
                   </div>
                   <div class="bc-file">
                     <span class="bc-ext zip" lang="en">ZIP</span>
                     <div>
                       <strong>dealer-rebate-recon.zip</strong>
-                      <span>打包发给研发、测试或项目群，断网双击就能打开</span>
+                      <span>标准 ZIP 归档包，离线环境下双击即可查阅评审</span>
                     </div>
                   </div>
                 </div>
@@ -558,38 +558,38 @@
   <section class="guard-section" id="guard">
     <div class="shell">
       <div class="section-intro reveal" data-reveal>
-        <span class="sec-index">04 / 修改分级</span>
-        <h2>按改动大小分五级，改哪块只动哪块。</h2>
-        <p class="sec-desc">点下面任意级别，看工作台怎么限制 AI 的修改范围。</p>
+        <span class="sec-index">04 / 变更粒度分级</span>
+        <h2>按影响范围划分五级变更边界，约束每次写回的最小作用域。</h2>
+        <p class="sec-desc">选择任意级别，查看系统对外部 AI 写回路径的约束条件及代码变动范围。</p>
       </div>
 
-      <div class="tier-tabs reveal" data-reveal style="--delay: 70ms" role="tablist" aria-label="五级修改范围">
-        <button type="button" class="tier-btn active" data-tier="L1" aria-selected="true"><b lang="en">L1</b><span>改规则</span></button>
-        <button type="button" class="tier-btn" data-tier="L2" aria-selected="false"><b lang="en">L2</b><span>改单块</span></button>
-        <button type="button" class="tier-btn" data-tier="L3" aria-selected="false"><b lang="en">L3</b><span>删模块</span></button>
-        <button type="button" class="tier-btn" data-tier="L4" aria-selected="false"><b lang="en">L4</b><span>调页面</span></button>
-        <button type="button" class="tier-btn" data-tier="L5" aria-selected="false"><b lang="en">L5</b><span>建新页</span></button>
+      <div class="tier-tabs reveal" data-reveal style="--delay: 70ms" role="tablist" aria-label="五级变更粒度">
+        <button type="button" class="tier-btn active" data-tier="L1" aria-selected="true"><b lang="en">L1</b><span>规则修订</span></button>
+        <button type="button" class="tier-btn" data-tier="L2" aria-selected="false"><b lang="en">L2</b><span>区块替换</span></button>
+        <button type="button" class="tier-btn" data-tier="L3" aria-selected="false"><b lang="en">L3</b><span>区块移除</span></button>
+        <button type="button" class="tier-btn" data-tier="L4" aria-selected="false"><b lang="en">L4</b><span>页面重排</span></button>
+        <button type="button" class="tier-btn" data-tier="L5" aria-selected="false"><b lang="en">L5</b><span>项目构建</span></button>
       </div>
 
       <div class="tier-detail reveal" data-reveal style="--delay: 130ms" id="tier-detail">
         <div class="td-left">
-          <div class="td-badge" id="td-badge">L1 · 只改配置</div>
-          <h3 id="td-title">改必填、格式校验、提示文案或角色权限</h3>
-          <p id="td-desc">不碰页面 HTML，只更新 project.json 里对应的规则，关联页面的交互校验和 PRD 会一起更新。</p>
+          <div class="td-badge" id="td-badge">L1 · 规格层变更</div>
+          <h3 id="td-title">修订必填约束、格式校验、提示文案或角色权限</h3>
+          <p id="td-desc">不修改任何页面 HTML 源码，仅更新 project.json 中对应字段或动作节点；关联页面的交互行为与需求文档随之同步派生。</p>
           <div class="td-cli" id="td-cli" lang="en">pm-proto update-field dealer-rebate-recon amount '{"required":true}'</div>
         </div>
         <div class="td-right">
           <div class="td-meter-row">
             <span>HTML 变动范围</span>
-            <strong id="td-html-scope">0 字节（不改 HTML）</strong>
+            <strong id="td-html-scope">0 字节（HTML 源码只读）</strong>
           </div>
           <div class="td-meter-row">
-            <span>PRD 同步方式</span>
-            <strong id="td-prd-sync">自动更新</strong>
+            <span>PRD 同步机制</span>
+            <strong id="td-prd-sync">由规格文件自动派生</strong>
           </div>
           <div class="td-meter-row">
-            <span>校验与备份</span>
-            <strong id="td-guard">格式校验 + 改前快照</strong>
+            <span>校验与回退</span>
+            <strong id="td-guard">Schema 校验 + 变更前成对快照</strong>
           </div>
         </div>
       </div>
@@ -600,30 +600,30 @@
   <section class="agents-section" id="agents">
     <div class="shell">
       <div class="section-intro reveal" data-reveal>
-        <span class="sec-index">05 / 接入方式</span>
-        <h2>不绑定特定 AI，平时用哪个就接哪个。</h2>
-        <p class="sec-desc">工作台只管画板批注、校验规则、合并改动和导出文档，生成与修改交给外部 AI 客户端。</p>
+        <span class="sec-index">05 / 客户端解耦架构</span>
+        <h2>将模型推理与本地工程状态解耦，兼容任意外部 AI 客户端。</h2>
+        <p class="sec-desc">工作台仅承担规格存储、画板标注、结构校验与文档派生职责，语言理解与页面生成完全交由外部客户端执行。</p>
       </div>
 
       <div class="arch-blueprint reveal" data-reveal style="--delay: 90ms">
         <div class="arch-col">
-          <div class="arch-col-label">外部 AI 客户端（可随时切换或配合使用）</div>
+          <div class="arch-col-label">外部 AI 客户端（按需选用或分工协作）</div>
           <div class="agent-chips">
             <div class="agent-chip">
               <strong lang="en">Codex CLI</strong>
-              <span>适合整理需求结构、写规格和 PRD</span>
+              <span>适用于需求建模、规格编写与文档结构化</span>
             </div>
             <div class="agent-chip">
               <strong lang="en">Gemini / Antigravity</strong>
-              <span>适合画页面布局、批量处理画板批注</span>
+              <span>适用于页面布局生成与多画板批量修改</span>
             </div>
             <div class="agent-chip">
               <strong lang="en">WorkBuddy</strong>
-              <span>日常办公环境里直接调用本地技能</span>
+              <span>适用于办公环境直接调用本地协议技能</span>
             </div>
             <div class="agent-chip">
               <strong lang="en">Claude Code</strong>
-              <span>适合核对复杂表单和边界条件</span>
+              <span>适用于复杂表单逻辑与边界条件复核</span>
             </div>
           </div>
         </div>
@@ -634,13 +634,13 @@
         </div>
 
         <div class="arch-core">
-          <div class="arch-core-tag">本地运行</div>
-          <strong>pm-proto 本地工作台</strong>
+          <div class="arch-core-tag">本地核心层</div>
+          <strong>pm-proto 规格与校验引擎</strong>
           <ul>
-            <li><code lang="en">parse5</code> HTML5 结构校验</li>
-            <li><code lang="en">project.json</code> 共享规则与 PRD</li>
-            <li>改前自动快照，支持 <code lang="en">⌘Z</code> 撤回</li>
-            <li><code lang="en">127.0.0.1:4317</code> 本地画板服务</li>
+            <li><code lang="en">parse5</code> HTML5 语法树校验</li>
+            <li><code lang="en">project.json</code> 统一规格与文档派生</li>
+            <li>变更前成对快照与 <code lang="en">⌘Z</code> 多步回退</li>
+            <li><code lang="en">127.0.0.1:4317</code> 本地可视化画板</li>
           </ul>
         </div>
       </div>
@@ -651,13 +651,13 @@
   <section class="install-section" id="install">
     <div class="shell install-box reveal" data-reveal>
       <div class="install-left">
-        <span class="sec-index">06 / 在 Mac 上安装</span>
-        <h2>克隆仓库或发给同事，装成独立 Mac 应用。</h2>
-        <p>不用手动装 Node.js 22+，也不用执行 <code lang="en">npm install</code>，装好后不用再开终端或记网址。脚本会自动准备好运行环境、配置 <code lang="en">pm-proto</code> 技能、设为后台常驻，并在应用程序里生成一个独立桌面窗口。</p>
+        <span class="sec-index">06 / 本地部署</span>
+        <h2>在 macOS 环境快速部署为独立本地应用。</h2>
+        <p>无需手动配置 Node.js 22+ 或执行 <code lang="en">npm install</code>。安装脚本将自动准备独立运行环境、注册全局 <code lang="en">pm-proto</code> 协议技能、配置 LaunchAgent 后台服务，并在应用程序目录生成独立窗口入口。</p>
 
-        <div class="install-modes" role="tablist" aria-label="安装方式切换">
-          <button type="button" class="im-btn active" data-im="ai" aria-selected="true">发给 AI 帮装（省事）</button>
-          <button type="button" class="im-btn" data-im="cmd" aria-selected="false">终端一行命令</button>
+        <div class="install-modes" role="tablist" aria-label="部署方式切换">
+          <button type="button" class="im-btn active" data-im="ai" aria-selected="true">通过 AI 客户端执行安装</button>
+          <button type="button" class="im-btn" data-im="cmd" aria-selected="false">终端命令安装</button>
         </div>
 
         <div class="install-snippet">
@@ -677,11 +677,11 @@
           </div>
           <div class="mac-app-meta">
             <strong>PM工作台.app</strong>
-            <span>~/Applications · 开机后台自动运行</span>
+            <span>~/Applications · LaunchAgent 后台常驻</span>
           </div>
           <div class="mac-app-shortcut">
             <kbd lang="en">⌘</kbd><kbd>空格</kbd>
-            <span>搜「PM工作台」直接打开</span>
+            <span>检索「PM工作台」启动独立窗口</span>
           </div>
         </div>
       </div>
@@ -693,10 +693,10 @@
   <div class="shell footer-inner">
     <div class="footer-brand">
       <strong>PM 工作台</strong>
-      <span>pm-proto v0.2 · 本地原型与 PRD 工作台</span>
+      <span>pm-proto v0.2 · 原型与需求文档同源本地工作台</span>
     </div>
     <div class="footer-notes">
-      <span>原生 Node.js 22+ · 零第三方运行时依赖 · 离线单文件导出 · <a href="https://github.com/luyaowo/pm-proto-agent" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:3px">GitHub 源码</a></span>
+      <span>原生 Node.js 22+ · 零第三方运行时依赖 · 单文件离线交付 · <a href="https://github.com/luyaowo/pm-proto-agent" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;text-underline-offset:3px">GitHub 仓库</a></span>
     </div>
   </div>
 </footer>
