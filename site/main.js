@@ -79,7 +79,7 @@
     miniPrompt.textContent = `改「${currentPickLabel}」…`;
     miniScopeBar.hidden = false;
     setScopeActive('col', `第 ${colIndex + 1} 列（整列）`);
-    specimenStatus.textContent = `已框选整列：第 ${colIndex + 1} 列「${colName}」`;
+    specimenStatus.textContent = `已选中整列：第 ${colIndex + 1} 列「${colName}」`;
   }
 
   function setScopeActive(scope, colText) {
@@ -142,7 +142,7 @@
       miniPrompt.textContent = `改「${currentPickLabel}」…`;
       miniScopeBar.hidden = false;
       setScopeActive('td', `第 ${activeColIdx + 1} 列`);
-      specimenStatus.textContent = '已点选单元格，可在上方胶囊一键切整行 / 整列 / 整表';
+      specimenStatus.textContent = '已点选单元格，可在上方切换整行 / 整列 / 整表';
       return;
     }
 
@@ -153,7 +153,7 @@
       miniScopeBar.hidden = true;
       currentPickLabel = '字段「申报返利总额」(amount)';
       miniPrompt.textContent = `改「${currentPickLabel}」…`;
-      specimenStatus.textContent = '已选中字段盒子，显示绿色 padding 标尺（16px）';
+      specimenStatus.textContent = '已选中字段，显示内边距（16px）';
       return;
     }
 
@@ -175,7 +175,7 @@
     e.stopPropagation();
     pinCount += 1;
     if (specimenCounter) specimenCounter.innerHTML = `待发批注 <b lang="en">${pinCount}</b>`;
-    specimenStatus.textContent = `已钉入第 ${pinCount} 条批注：${currentPickLabel}`;
+    specimenStatus.textContent = `已记录第 ${pinCount} 条批注：${currentPickLabel}`;
   });
 
   /* ---------- 3. Live Single-Source Sync Console ---------- */
@@ -274,11 +274,11 @@
     const roleName = role === 'rm' ? '区域经理' : '财务审核';
     const accessCn = access === 'editable' ? '可编辑' : (access === 'readonly' ? '只读' : '隐藏');
     if (locked) {
-      prdAc.textContent = `1. 单据进入「已通过锁定」后，锁定优先于角色权限：无论「区域经理」或「财务审核」均不可编辑字段或再次执行审批写操作。`;
+      prdAc.textContent = `1. 单据进入「已通过锁定」后，锁定优先于角色权限：「区域经理」和「财务审核」都不能再编辑字段或提交审批。`;
     } else if (access === 'hidden') {
-      prdAc.textContent = `1. 当前「${roleName}」对「申报返利总额」权限为隐藏，界面不渲染该字段，提交时亦跳过不可见字段校验。`;
+      prdAc.textContent = `1. 「${roleName}」对「申报返利总额」权限为隐藏，页面不显示这个字段，提交时也会跳过校验。`;
     } else {
-      prdAc.textContent = `1. 当前状态「草稿填写」下，「${roleName}」对「申报返利总额」权限为${accessCn}（${syncState.required ? '必填' : '选填'}）；${syncState.required ? '留空或金额 ≤ 0 时点击提交内联阻断。' : '允许留空提交，填写时须满足数值范围。'}`;
+      prdAc.textContent = `1. 「草稿填写」状态下，「${roleName}」对「申报返利总额」权限为${accessCn}（${syncState.required ? '必填' : '选填'}）；${syncState.required ? '留空或金额 ≤ 0 时提交会在输入框下方拦截提示。' : '允许留空提交，填写时须满足数值范围。'}`;
     }
   }
 
@@ -349,10 +349,10 @@
   const wsDots = [...document.querySelectorAll('.ws-dot')];
   const wsLabel = $('ws-step-label');
   const WF_LABELS = [
-    '01 / CONTRACT FIRST',
-    '02 / BOX-MODEL & TABLE PINS',
-    '03 / PARSE5 SURGICAL WRITE',
-    '04 / SINGLE-FILE DELIVERY'
+    '01 / 先定规则',
+    '02 / 画板批注',
+    '03 / 分块写回',
+    '04 / 离线导出'
   ];
   let activeWf = 0;
 
@@ -397,49 +397,49 @@
   /* ---------- 5. Interactive 5-Tier Blast Radius Matrix ---------- */
   const TIERS = {
     L1: {
-      badge: 'LEVEL 1 · ZERO HTML TOUCH',
-      title: '改必填、格式校验、报错文案或角色权限',
-      desc: '严禁碰页面 HTML 文件。只更新 project.json 里的对应规则节点，所有关联页面的交互校验、离线原型与实时 PRD 瞬间同步。',
+      badge: 'L1 · 只改配置',
+      title: '改必填、格式校验、提示文案或角色权限',
+      desc: '不碰页面 HTML，只更新 project.json 里对应的规则，关联页面的交互校验和 PRD 会一起更新。',
       cli: `pm-proto update-field dealer-rebate-recon amount '{"required":true}'`,
-      htmlScope: '0 字节（完全不动）',
-      prdSync: '自动实时重编译',
-      guard: 'Schema 强校验 + 自动成对快照'
+      htmlScope: '0 字节（不改 HTML）',
+      prdSync: '自动更新',
+      guard: '格式校验 + 改前快照'
     },
     L2: {
-      badge: 'LEVEL 2 · SINGLE BLOCK SPLICE',
-      title: '区块内调文案、改表头列、增减字段或改栅格',
-      desc: '先 inspect 核对当前区块，同一区块的多条画布批注合并为一次 replace-block。后端按源码起止偏移精准切片替换，其余区块字节零变动。',
+      badge: 'L2 · 只改单个区块',
+      title: '调区块文案、改表头列、增减字段或改布局',
+      desc: '先查看目标区块现状，把同一区块的多条批注合并成一次 replace-block。后端按起止位置只替换这一块，其他区块保持原样。',
       cli: 'pm-proto replace-block dealer-rebate-recon page-create block-detail /tmp/block.html',
-      htmlScope: '仅目标 data-block 内部',
-      prdSync: '同步 apply-prd 更新本页模块说明',
-      guard: 'parse5 真实 DOM 门禁 + 双指纹冲突检测'
+      htmlScope: '仅当前 data-block 内部',
+      prdSync: '配合 apply-prd 更新本页说明',
+      guard: 'parse5 结构校验 + 版本冲突检查'
     },
     L3: {
-      badge: 'LEVEL 3 · SURGICAL REMOVE & PRUNE',
-      title: '精准删除多余模块，自动清理孤立规则',
-      desc: '字节级切除目标区块注释与节点，默认自动清理仅在该块使用的孤立字段/动作（保留跨页共享规则），并禁止删除最后一区块或破坏弹窗引用。',
+      badge: 'L3 · 删除指定模块',
+      title: '删掉多余模块，顺手清理用不到的规则',
+      desc: '按起止位置删掉目标区块，默认清掉只在该区块里用到的字段和动作（跨页共用的会自动保留），并防止误删最后一个区块或弄坏弹窗。',
       cli: 'pm-proto remove-block dealer-rebate-recon page-create block-extra',
-      htmlScope: '仅切除目标区块起止行',
-      prdSync: '自动移除孤立字段行 + 保留跨页字段',
-      guard: '成对快照备份，⌘Z 一键连块带规则完整复原'
+      htmlScope: '只删除目标区块代码',
+      prdSync: '移除孤立字段，保留跨页字段',
+      guard: '改前留快照，按 ⌘Z 可连区块带规则一起恢复'
     },
     L4: {
-      badge: 'LEVEL 4 · PAGE REORDER & INSERT',
-      title: '单页内插入全新顶层区块或调整区块顺序',
-      desc: '先 inspect 逐字保留未改动区块的原始 HTML，组装新区块顺序后通过 apply-page 整页过门禁写回，确保未涉及区块内容无损。',
+      badge: 'L4 · 调整单页结构',
+      title: '在页面里新增区块或调整区块顺序',
+      desc: '先保留未改动区块的原始 HTML，再按新顺序组装整页，通过 apply-page 检查后写回，避免没动到的区块被顺手改写。',
       cli: 'pm-proto apply-page dealer-rebate-recon page-create /tmp/page-create.html',
-      htmlScope: '单页内区块编排',
-      prdSync: '自动重提取页面跳转与弹窗关系',
-      guard: '禁止未声明钩子、外链、脚本与结构逃逸'
+      htmlScope: '仅当前页面',
+      prdSync: '自动更新页面跳转与弹窗关系',
+      guard: '拦截未声明字段、外链脚本和标签错位'
     },
     L5: {
-      badge: 'LEVEL 5 · FULL SPEC & MULTI-PAGE BUILD',
-      title: '从零立项、新增页面、调整角色或状态机',
-      desc: '先通过 apply-spec 一次性固化角色、状态机、字段权限与 7 章成品 PRD 结构，再逐页生成过门禁的 HTML，支持 Codex 架构 + Gemini 画图双模型接力。',
+      badge: 'L5 · 从零建项目或加新页',
+      title: '新建项目、加新页面，或调整角色与状态',
+      desc: '先用 apply-spec 定好角色、状态、字段权限和 PRD 结构，再逐页生成通过校验的 HTML。也可以让一个模型整理规格，另一个模型写页面。',
       cli: 'pm-proto create my-app "审批台" desktop @req.txt && pm-proto apply-spec my-app spec.json',
-      htmlScope: '多页全新构建',
-      prdSync: '完整生成 7 章成品级 PRD + QA 清单',
-      guard: '每步写回自动留快照，全链路可追溯'
+      htmlScope: '新增页面文件',
+      prdSync: '生成完整 7 章 PRD 与验收清单',
+      guard: '每步写回前自动备份快照'
     }
   };
 
